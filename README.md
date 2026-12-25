@@ -1,6 +1,6 @@
 # Unscrambl'Art
 
-A calm pixel art puzzle in the browser, phones first. Work in progress; see the [glossary](GLOSSARY.md) and the [decisions](docs/adr).
+A calm pixel art puzzle in the browser, phones first. Play it on https://micoli.github.io/unscrambl-art/. See the [glossary](GLOSSARY.md) and the [decisions](docs/adr).
 
 | Command | What it does |
 |---|---|
@@ -19,3 +19,5 @@ A calm pixel art puzzle in the browser, phones first. Work in progress; see the 
 - `src/feel`: sounds, made on the fly, and vibrations. `src/settings` turns them off.
 - `public/sw.js`: keeps the built game for playing offline. It needs HTTPS or localhost, and so does installing.
 - `src/ui`: the React interface. Player-facing strings are in `src/i18n`.
+
+Each push to `main` is checked, then published on GitHub Pages.
