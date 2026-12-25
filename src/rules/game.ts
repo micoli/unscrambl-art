@@ -9,6 +9,15 @@ export interface GameState {
   belt: readonly number[]
 }
 
+export interface Belt {
+  capacity: number
+  handful: number
+}
+
+const HANDFUL_SHARE = 1 / 4
+
+export const beltOf = (capacity: number): Belt => ({ capacity, handful: Math.ceil(capacity * HANDFUL_SHARE) })
+
 export interface Placement {
   cell: number
   colour: number
@@ -38,8 +47,8 @@ export const isWon = (picture: Picture, state: GameState) => state.gems.every((g
 /** Placements always run to their end, so a full belt means that none of its gems has a cell to go to. */
 export const isStuck = (picture: Picture, state: GameState, capacity: number) => state.belt.length >= capacity && !isWon(picture, state)
 
-export const touch = (picture: Picture, state: GameState, capacity: number, cell: number): TouchResult | null => {
-  const lifted = groupAt(picture, state.gems, cell).slice(0, Math.max(0, capacity - state.belt.length))
+export const touch = (picture: Picture, state: GameState, { capacity, handful }: Belt, cell: number): TouchResult | null => {
+  const lifted = groupAt(picture, state.gems, cell).slice(0, Math.min(handful, capacity - state.belt.length))
   if (lifted.length === 0) return null
 
   const gems = [...state.gems]

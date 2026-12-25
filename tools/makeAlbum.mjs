@@ -22,7 +22,7 @@ const cutSheet = ({ file, theme, pitch, panels }) => {
   const pictures = panels.map((panel, index) => {
     const options = typeof panel === 'string' ? { name: panel } : panel
     const picture = cutPanel(sheet, frames[index], { pitch, ...options })
-    const wishes = { capacity: beltFor(picture), forgiving: true }
+    const wishes = { capacity: beltFor(picture) }
     const touches = SEEDS.map((seed) => makeLevel(picture, wishes, seededRandom(seed)).proof.length)
     const effort = touches.reduce((sum, count) => sum + count, 0) / SEEDS.length
     return { name: options.name, effort, size: `${picture.width}x${picture.height}`, code: encodeGift({ picture, wishes }) }

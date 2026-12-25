@@ -1,4 +1,4 @@
-import { type GameState, isStuck, isWon, type TouchResult, touch } from './game.ts'
+import { type Belt, beltOf, type GameState, isStuck, isWon, type TouchResult, touch } from './game.ts'
 import type { Level } from './level.ts'
 import type { Random } from './random.ts'
 import { solve } from './solver.ts'
@@ -28,8 +28,11 @@ export const touchCount = (session: Session) => session.touches.length
 export const won = (session: Session) => isWon(session.level, current(session))
 export const stuck = (session: Session) => isStuck(session.level, current(session), session.capacity)
 
+/** An extended belt has more room, yet a touch lifts no more than before. */
+const beltIn = ({ level, capacity }: Session): Belt => ({ ...beltOf(level.capacity), capacity })
+
 export const play = (session: Session, cell: number): { session: Session; result: TouchResult } | null => {
-  const result = touch(session.level, current(session), session.capacity, cell)
+  const result = touch(session.level, current(session), beltIn(session), cell)
   if (!result) return null
   return { session: { ...session, touches: [...session.touches, cell], history: [...session.history, result.state] }, result }
 }
@@ -46,7 +49,7 @@ export const extendBelt = (session: Session): Session =>
 
 const winFrom = (session: Session, random: Random) => {
   if (session.history.length === 1) return session.level.proof
-  return solve(session.level, current(session), session.capacity, random, 3)
+  return solve(session.level, current(session), beltIn(session), random, 3)
 }
 
 /** The cell to touch next, or null when no win was found from here. */

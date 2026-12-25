@@ -37,8 +37,12 @@ Said of a gem lying on a backing of its own colour.
 _Avoid_: Solved, matched, correct
 
 **Group**:
-Neighbouring gems of the same colour, diagonals included, that leave together when one is touched.
+Neighbouring gems of the same colour, diagonals included, that a touch lifts from.
 _Avoid_: Cluster, block, chain
+
+**Handful**:
+The most gems one touch can lift: a quarter of the capacity the level started with, the nearest to the finger first.
+_Avoid_: Grab, batch, chunk
 
 **Belt**:
 The turning loop that carries lifted gems until an empty cell of their colour takes them.
@@ -53,7 +57,7 @@ The arrangement of gems at the start of a level.
 _Avoid_: Shuffle, mix
 
 **Touch**:
-The player's only move: lifting a group, or as much of it as the belt has room for.
+The player's only move: lifting a handful of a group, or as much of it as the belt has room for.
 _Avoid_: Tap, turn, click
 
 **Stuck**:
@@ -63,10 +67,6 @@ _Avoid_: Lost, game over, deadlock
 **Proof**:
 A won game found by the solver with no aid. Every level has one before it is offered.
 _Avoid_: Solution, walkthrough
-
-**Forgiving**:
-Said of a level whose first touch can never leave it stuck.
-_Avoid_: Easy, safe
 
 ### Collection
 

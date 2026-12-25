@@ -1,4 +1,4 @@
-import { EMPTY, type GameState, groupAt, isLiftable, type TouchResult } from '../rules/game.ts'
+import { EMPTY, type GameState, isLiftable, type TouchResult } from '../rules/game.ts'
 import type { Picture } from '../rules/level.ts'
 import { Camera } from './camera.ts'
 import { type GemArt, gemArt } from './gemArt.ts'
@@ -46,7 +46,7 @@ export class Stage {
   private sprites: Sprite[] = []
   private slots: (Sprite | null)[] = []
   private sparkles: Sparkle[] = []
-  private hinted: number | null = null
+  private hinted: readonly number[] = []
   private busy = false
   private frame = 0
   private lastTime = performance.now()
@@ -81,7 +81,7 @@ export class Stage {
   show(state: GameState, capacity: number) {
     this.state = state
     this.capacity = capacity
-    this.hinted = null
+    this.hinted = []
     this.sparkles = []
     this.busy = false
     this.slots = new Array(capacity).fill(null)
@@ -93,7 +93,7 @@ export class Stage {
 
   animate({ state, lifted, placed }: TouchResult) {
     const now = performance.now()
-    this.hinted = null
+    this.hinted = []
     this.busy = true
     this.releaseAll(now)
 
@@ -111,8 +111,9 @@ export class Stage {
     this.state = state
   }
 
-  hint(cell: number) {
-    this.hinted = cell
+  /** Points at the gems the next touch should lift, starting with the one to touch. */
+  hint(cells: readonly number[]) {
+    this.hinted = cells
   }
 
   /** Gems on their way home leave the belt at once, so that a fast player never waits. */
@@ -261,12 +262,12 @@ export class Stage {
       const box = this.cellBox(cell)
       paintSparkle(context, centre(box), box.width, (time - start) / SPARKLE)
     }
-    if (this.hinted === null) return
-    const group = groupAt(picture, this.state.gems, this.hinted)
+    const [touched] = this.hinted
+    if (touched === undefined) return
     paintHint(
       context,
-      group.map((cell) => this.cellBox(cell)),
-      this.cellBox(this.hinted),
+      this.hinted.map((cell) => this.cellBox(cell)),
+      this.cellBox(touched),
       time,
     )
   }

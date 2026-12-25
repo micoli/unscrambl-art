@@ -3,6 +3,8 @@ import type { Wishes } from '../rules/makeLevel.ts'
 
 const VERSION = 1
 const HEADER = 6
+/** A byte of the header that no longer means anything, kept so that older codes still open. */
+const UNUSED = 0
 const BITS = 3
 const MOST_COLOURS = 2 ** BITS
 const LARGEST_SIDE = 48
@@ -31,7 +33,7 @@ export const encodeGift = ({ picture, wishes }: Gift) => {
     }
   })
   const colours = palette.flatMap((colour) => [1, 3, 5].map((start) => Number.parseInt(colour.slice(start, start + 2), 16)))
-  return toText(new Uint8Array([VERSION, width, height, palette.length, wishes.capacity, wishes.forgiving ? 1 : 0, ...colours, ...packed]))
+  return toText(new Uint8Array([VERSION, width, height, palette.length, wishes.capacity, UNUSED, ...colours, ...packed]))
 }
 
 /** Null for anything that is not a whole, playable picture. */
@@ -43,14 +45,7 @@ export const decodeGift = (text: string): Gift | null => {
     return null
   }
   if (bytes.length < HEADER) return null
-  const [version, width, height, count, capacity, forgiving] = [...bytes.subarray(0, HEADER)] as [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ]
+  const [version, width, height, count, capacity] = [...bytes.subarray(0, HEADER)] as [number, number, number, number, number]
   const cells = width * height
   const start = HEADER + count * 3
   if (version !== VERSION || count < 2 || count > MOST_COLOURS || capacity === 0) return null
@@ -71,5 +66,5 @@ export const decodeGift = (text: string): Gift | null => {
     return backing
   })
   if (new Set(backings).size < 2 || Math.max(...backings) >= count) return null
-  return { picture: { width, height, palette, backings }, wishes: { capacity, forgiving: forgiving === 1 } }
+  return { picture: { width, height, palette, backings }, wishes: { capacity } }
 }

@@ -17,8 +17,12 @@ export interface Result {
   touches: number
 }
 
+/** Goes up when the same touches no longer lead to the same positions. */
+export const RULES = 2
+
 /** A game left unfinished: replaying its touches gives back every position. */
 export interface SavedGame {
+  rules: number
   scramble: readonly number[]
   capacity: number
   proof: readonly number[]

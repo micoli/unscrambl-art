@@ -52,8 +52,9 @@ export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, start: Sess
 
   const showHint = () => {
     const cell = hint(latest.current, seededRandom(Date.now()))
-    if (cell === null) return setNotice(texts.noHint)
-    stage.current?.hint(cell)
+    const played = cell === null ? null : play(latest.current, cell)
+    if (!played) return setNotice(texts.noHint)
+    stage.current?.hint(played.result.lifted)
   }
 
   const { gems } = current(session)

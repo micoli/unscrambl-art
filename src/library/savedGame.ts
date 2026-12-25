@@ -1,8 +1,9 @@
 import type { Level, Picture } from '../rules/level.ts'
 import { extendBelt, play, type Session, startSession } from '../rules/session.ts'
-import type { SavedGame } from './library.ts'
+import { RULES, type SavedGame } from './library.ts'
 
 export const toSavedGame = ({ level, touches, extendedAt }: Session): SavedGame => ({
+  rules: RULES,
   scramble: level.scramble,
   capacity: level.capacity,
   proof: level.proof,

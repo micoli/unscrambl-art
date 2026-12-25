@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { kitten } from '../pictures/testing/kitten.ts'
-import { type GameState, groupAt, isStuck, isWon, touch } from './game.ts'
+import { beltOf, type GameState, groupAt, isStuck, isWon, touch } from './game.ts'
 import type { Picture } from './level.ts'
-import { isForgiving, makeLevel, proves } from './makeLevel.ts'
+import { makeLevel, proves } from './makeLevel.ts'
 import { seededRandom } from './random.ts'
 import { scramble } from './scramble.ts'
-import { hint, play, rewind, startSession, stuck, won } from './session.ts'
+import { EXTRA_ROOM, extendBelt, hint, play, rewind, startSession, stuck, won } from './session.ts'
 
-const GENTLE = { capacity: 60, forgiving: true }
+const GENTLE = { capacity: 60 }
 
 const row = (...backings: number[]): Picture => ({ width: backings.length, height: 1, palette: ['a', 'b', 'c'], backings })
 
@@ -16,29 +16,35 @@ const tally = (colours: readonly number[]) => [...colours].sort((a, b) => a - b)
 describe('touch', () => {
   it('lifts the whole group and keeps it on the belt while no cell calls for it', () => {
     const picture = row(0, 0, 1, 1)
-    const result = touch(picture, { gems: [1, 1, 0, 0], belt: [] }, 10, 0)
+    const result = touch(picture, { gems: [1, 1, 0, 0], belt: [] }, { capacity: 10, handful: 10 }, 0)
     expect(result?.lifted).toEqual([0, 1])
     expect(result?.state).toEqual({ gems: [-1, -1, 0, 0], belt: [1, 1] })
   })
 
   it('sends gems to the empty cells of their colour', () => {
     const picture = row(0, 0, 1, 1)
-    const result = touch(picture, { gems: [-1, -1, 0, 0], belt: [1, 1] }, 10, 2)
+    const result = touch(picture, { gems: [-1, -1, 0, 0], belt: [1, 1] }, { capacity: 10, handful: 10 }, 2)
     expect(result?.state).toEqual({ gems: [0, 0, 1, 1], belt: [] })
     expect(isWon(picture, result!.state)).toBe(true)
   })
 
   it('lifts only what the belt has room for, nearest first', () => {
     const picture = row(0, 0, 0, 1, 1, 1)
-    const result = touch(picture, { gems: [1, 1, 1, 0, 0, 0], belt: [] }, 2, 2)
+    const result = touch(picture, { gems: [1, 1, 1, 0, 0, 0], belt: [] }, { capacity: 2, handful: 2 }, 2)
     expect(result?.lifted).toEqual([2, 1])
     expect(isStuck(picture, result!.state, 2)).toBe(true)
+  })
+
+  it('lifts a handful at most, nearest first', () => {
+    const picture = row(0, 0, 0, 0, 0, 1, 1, 1, 1, 1)
+    const result = touch(picture, { gems: [1, 1, 1, 1, 1, 0, 0, 0, 0, 0], belt: [] }, { capacity: 10, handful: 3 }, 2)
+    expect(result?.lifted).toEqual([2, 1, 3])
   })
 
   it('never lifts a gem that is home, nor crosses it', () => {
     const picture = row(0, 1, 0)
     const state: GameState = { gems: [1, 1, 1], belt: [] }
-    expect(touch(picture, state, 10, 1)).toBeNull()
+    expect(touch(picture, state, beltOf(10), 1)).toBeNull()
     expect(groupAt(picture, state.gems, 0)).toEqual([0])
   })
 })
@@ -52,32 +58,38 @@ describe('levels', () => {
     }
   })
 
-  it('never fill the belt with the first touch when forgiving', () => {
+  it('are proved with the wanted belt', () => {
     for (let seed = 0; seed < 20; seed++) {
       const level = makeLevel(kitten, GENTLE, seededRandom(seed))
       expect(level.capacity).toBe(60)
-      expect(isForgiving(level, level.scramble, level.capacity)).toBe(true)
       expect(proves(level)).toBe(true)
     }
   })
 
-  it('stay forgiving without a larger belt when one colour fills most of the picture', () => {
+  it('need no larger belt when one colour fills most of the picture', () => {
     const backings = Array.from({ length: 28 * 28 }, (_, cell) => (cell % 28 < 16 ? 0 : 1))
     const level = makeLevel({ width: 28, height: 28, palette: ['a', 'b'], backings }, GENTLE, seededRandom(1))
     expect(level.capacity).toBe(60)
-    expect(isForgiving(level, level.scramble, level.capacity)).toBe(true)
     expect(tally(level.scramble)).toBe(tally(backings))
     expect(proves(level)).toBe(true)
   })
 
   it('get a larger belt when the wanted one cannot do', () => {
-    const level = makeLevel(row(0, 0, 1, 1), { capacity: 1, forgiving: false }, seededRandom(1))
+    const level = makeLevel(row(0, 0, 1, 1), { capacity: 1 }, seededRandom(1))
     expect(level.capacity).toBeGreaterThan(1)
     expect(proves(level)).toBe(true)
   })
 })
 
 describe('session', () => {
+  it('lifts no more at once when the belt is extended', () => {
+    const start = startSession(makeLevel(kitten, GENTLE, seededRandom(3)))
+    const extended = extendBelt(start)
+    expect(extended.capacity).toBe(60 + EXTRA_ROOM)
+    const mostLifted = Math.max(...start.level.scramble.map((_, cell) => play(extended, cell)?.result.lifted.length ?? 0))
+    expect(mostLifted).toBe(15)
+  })
+
   it('is won by following the hints', () => {
     const random = seededRandom(3)
     let session = startSession(makeLevel(kitten, GENTLE, random))
@@ -87,7 +99,7 @@ describe('session', () => {
 
   it('rewinds a stuck game to a position that has a hint', () => {
     const random = seededRandom(5)
-    let session = startSession(makeLevel(kitten, { capacity: 20, forgiving: false }, random))
+    let session = startSession(makeLevel(kitten, { capacity: 20 }, random))
     while (!stuck(session) && !won(session)) {
       const { gems } = session.history.at(-1)!
       const moves = gems.map((_, cell) => play(session, cell)?.session).filter((next) => next !== undefined)

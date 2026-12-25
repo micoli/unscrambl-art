@@ -5,11 +5,12 @@ import { makeLevel } from '../rules/makeLevel.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, play, type Session, startSession, undo } from '../rules/session.ts'
 import { addPhoto, currentGoal, EMPTY_LIBRARY, isOpen, nextLevel, recordWin, removePhoto, saveGame } from './library.ts'
+import { parseLibrary } from './parseLibrary.ts'
 import { toSavedGame, toSession } from './savedGame.ts'
 import { decodeGift, encodeGift } from './shareCode.ts'
 import { starsFor } from './stars.ts'
 
-const WISHES = { capacity: 30, forgiving: true }
+const WISHES = { capacity: 30 }
 const touched = (session: Session, count: number) =>
   session.level.proof.slice(session.touches.length, session.touches.length + count).reduce((now, cell) => play(now, cell)!.session, session)
 
@@ -59,7 +60,7 @@ describe('photos', () => {
 })
 
 describe('saved game', () => {
-  const start = startSession(makeLevel(heart, { capacity: 20, forgiving: true }, seededRandom(2)))
+  const start = startSession(makeLevel(heart, { capacity: 20 }, seededRandom(2)))
 
   it('gives back the position and what came before it', () => {
     const session = touched(start, 4)
@@ -72,6 +73,13 @@ describe('saved game', () => {
     expect(toSession(heart, toSavedGame(extended))).toEqual(extended)
     const undone = touched(undo(undo(undo(extended))), 2)
     expect(current(toSession(heart, toSavedGame(undone))!)).toEqual(current(undone))
+  })
+
+  it('is dropped when it was played under older rules, but not the stars', () => {
+    const library = recordWin(saveGame(EMPTY_LIBRARY, 'heart', toSavedGame(start)), 'kitten', { stars: 2, touches: 30 })
+    expect(parseLibrary(JSON.stringify(library))).toEqual(library)
+    const { rules, ...older } = library.games.heart!
+    expect(parseLibrary(JSON.stringify({ ...library, games: { heart: older } }))).toEqual({ ...library, games: {} })
   })
 
   it('is dropped when the picture changed', () => {

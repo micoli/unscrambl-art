@@ -71,7 +71,7 @@ const fr = {
   again: 'Rejouer',
   noHint: 'Je ne vois pas de suite d’ici : annule un coup.',
   touches: (count: number) => `${count} touche${count > 1 ? 's' : ''}`,
-  help: 'Touche un groupe pour ranger ses gemmes par couleur.',
+  help: 'Touche un groupe pour ranger une poignée de ses gemmes.',
 }
 
 const en: typeof fr = {
@@ -144,7 +144,7 @@ const en: typeof fr = {
   again: 'Play again',
   noHint: 'I see no way on from here: undo a touch.',
   touches: (count) => `${count} touch${count === 1 ? '' : 'es'}`,
-  help: 'Touch a group to send its gems to their colour.',
+  help: 'Touch a group to send a handful of its gems to their colour.',
 }
 
 export const texts = navigator.language.startsWith('fr') ? fr : en
