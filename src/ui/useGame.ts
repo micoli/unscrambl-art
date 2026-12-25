@@ -1,0 +1,66 @@
+import { type RefObject, useEffect, useRef, useState } from 'react'
+import { texts } from '../i18n/texts.ts'
+import { homeCount } from '../rules/game.ts'
+import type { Level } from '../rules/level.ts'
+import { seededRandom } from '../rules/random.ts'
+import { current, extendBelt, hint, play, rewind, type Session, startSession, stuck, touchCount, undo, won } from '../rules/session.ts'
+import { Stage } from '../view/Stage.ts'
+
+const HELP_TOUCHES = 2
+
+export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, level: Level) => {
+  const [session, setSession] = useState(() => startSession(level))
+  const [settled, setSettled] = useState(true)
+  const [notice, setNotice] = useState<string | null>(null)
+  const latest = useRef(session)
+  const stage = useRef<Stage | null>(null)
+
+  const keep = (next: Session) => {
+    latest.current = next
+    setSession(next)
+    setNotice(null)
+  }
+
+  const jumpTo = (next: Session) => {
+    keep(next)
+    setSettled(true)
+    stage.current?.show(current(next), next.capacity)
+  }
+
+  useEffect(() => {
+    const view = new Stage(canvas.current!, latest.current.level)
+    stage.current = view
+    view.show(current(latest.current), latest.current.capacity)
+    view.onSettled = () => setSettled(true)
+    view.onTouch = (cell) => {
+      const played = play(latest.current, cell)
+      if (!played) return
+      keep(played.session)
+      setSettled(false)
+      view.animate(played.result)
+    }
+    return () => view.dispose()
+  }, [])
+
+  const showHint = () => {
+    const cell = hint(latest.current, seededRandom(Date.now()))
+    if (cell === null) return setNotice(texts.noHint)
+    stage.current?.hint(cell)
+  }
+
+  const { gems } = current(session)
+  return {
+    touches: touchCount(session),
+    progress: homeCount(session.level, gems) / gems.length,
+    extended: session.extended,
+    won: settled && won(session),
+    stuck: settled && stuck(session),
+    playing: !won(session),
+    notice: notice ?? (touchCount(session) < HELP_TOUCHES ? texts.help : null),
+    undo: () => jumpTo(undo(latest.current)),
+    restart: () => jumpTo(startSession(latest.current.level)),
+    rewind: () => jumpTo(rewind(latest.current, seededRandom(Date.now()))),
+    extend: () => jumpTo(extendBelt(latest.current)),
+    hint: showHint,
+  }
+}

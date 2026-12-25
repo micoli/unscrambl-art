@@ -1,0 +1,27 @@
+{
+  "name": "unscrambl-art",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5270 --strictPort",
+    "phone": "vite --host 0.0.0.0 --port 5271 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

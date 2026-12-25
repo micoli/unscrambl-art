@@ -1,0 +1,69 @@
+# Unscrambl'Art
+
+A calm puzzle game in which a player puts the scrambled gems of a pixel art picture back in place, with the help of a belt of limited room.
+
+## Language
+
+**Picture**:
+The finished pixel art a level leads to.
+_Avoid_: Image, drawing, artwork
+
+**Photo**:
+What a player imports to have it turned into a picture.
+_Avoid_: Image, upload
+
+**Crop**:
+The square part of a photo that becomes the picture.
+_Avoid_: Frame, selection
+
+**Level**:
+A picture together with its scramble and its belt capacity.
+_Avoid_: Stage, puzzle
+
+**Cell**:
+One position of the picture. It holds one gem or is empty.
+_Avoid_: Pixel, tile, slot
+
+**Backing**:
+The colour a cell calls for, visible around or beneath its gem.
+_Avoid_: Background, target, floor
+
+**Gem**:
+A coloured piece that moves between cells and the belt.
+_Avoid_: Pixel, bead, jewel, block
+
+**Home**:
+Said of a gem lying on a backing of its own colour.
+_Avoid_: Solved, matched, correct
+
+**Group**:
+Neighbouring gems of the same colour that leave together when one is touched.
+_Avoid_: Cluster, block, chain
+
+**Belt**:
+The turning loop that carries lifted gems until an empty cell of their colour takes them.
+_Avoid_: Conveyor, tray, queue
+
+**Capacity**:
+The number of gems the belt can carry at once.
+_Avoid_: Size, limit
+
+**Scramble**:
+The arrangement of gems at the start of a level.
+_Avoid_: Shuffle, mix
+
+**Touch**:
+The player's only move: lifting a group, or as much of it as the belt has room for.
+_Avoid_: Tap, turn, click
+
+**Stuck**:
+Said of a level whose belt is full while none of its gems has an empty cell to go to.
+_Avoid_: Lost, game over, deadlock
+
+**Proof**:
+A won game found by the solver with no aid. Every level has one before it is offered.
+_Avoid_: Solution, walkthrough
+
+**Forgiving**:
+Said of a level whose first touch can never leave it stuck.
+_Avoid_: Easy, safe
