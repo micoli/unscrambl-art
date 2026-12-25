@@ -2,7 +2,10 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/fredoka'
 import './offline/installPrompt.ts'
 import './ui/game.css'
+import { startSentry } from './telemetry/startSentry.ts'
 import { App } from './ui/App.tsx'
+
+startSentry()
 
 createRoot(document.getElementById('root')!).render(<App />)
 

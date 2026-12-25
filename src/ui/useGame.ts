@@ -5,12 +5,19 @@ import { homeCount } from '../rules/game.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, hint, play, rewind, type Session, startSession, stuck, touchCount, undo, won } from '../rules/session.ts'
 import { currentSettings } from '../settings/storage.ts'
+import { type GameEvent, watchGame } from '../telemetry/watchGame.ts'
 import { Stage } from '../view/Stage.ts'
 
 const HELP_TOUCHES = 2
 
-export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, start: Session, onChange: (session: Session) => void) => {
+export const useGame = (
+  canvas: RefObject<HTMLCanvasElement | null>,
+  start: Session,
+  onChange: (session: Session) => void,
+  onEvent: (event: GameEvent) => void,
+) => {
   const [session, setSession] = useState(start)
+  const [watch] = useState(() => watchGame(start, onEvent))
   const [settled, setSettled] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
   const latest = useRef(session)
@@ -43,6 +50,7 @@ export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, start: Sess
       const played = play(latest.current, cell)
       if (!played) return
       keep(played.session)
+      watch.touched(played.session)
       setSettled(false)
       feel.lift()
       view.animate(played.result)
@@ -68,7 +76,10 @@ export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, start: Sess
     playing: !won(session),
     notice: notice ?? (touchCount(session) < HELP_TOUCHES ? texts.help : null),
     undo: () => jumpTo(undo(latest.current)),
-    restart: () => jumpTo(startSession(latest.current.level)),
+    restart: () => {
+      watch.restarted()
+      jumpTo(startSession(latest.current.level))
+    },
     rewind: () => jumpTo(rewind(latest.current, seededRandom(Date.now()))),
     extend: () => jumpTo(extendBelt(latest.current)),
     hint: showHint,

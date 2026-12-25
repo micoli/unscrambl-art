@@ -3,6 +3,7 @@ import { texts } from '../i18n/texts.ts'
 import type { AnyLevel } from '../library/library.ts'
 import type { Stars } from '../library/stars.ts'
 import { EXTRA_ROOM, type Session } from '../rules/session.ts'
+import { countGame } from '../telemetry/countGame.ts'
 import type { Mood } from './Bunny.tsx'
 import { Confetti } from './Confetti.tsx'
 import { Dialog } from './Dialog.tsx'
@@ -31,7 +32,7 @@ interface Props {
 
 export const Game = ({ level, title, start, warning, starsOf, onChange, onHome, onAgain, onNext }: Props) => {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const game = useGame(canvas, start, onChange)
+  const game = useGame(canvas, start, onChange, (event) => countGame(event, level))
   const [sharing, setSharing] = useState(false)
   const started = game.touches > 0
 

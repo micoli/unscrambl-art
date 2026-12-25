@@ -18,6 +18,19 @@ A calm pixel art puzzle in the browser, phones first. Play it on https://micoli.
 - `src/view`: the canvas, which animates what the rules have already decided.
 - `src/feel`: sounds, made on the fly, and vibrations. `src/settings` turns them off.
 - `public/sw.js`: keeps the built game for playing offline. It needs HTTPS or localhost, and so does installing.
+- `src/telemetry`: counts the games started, failed and won in Sentry. See below.
 - `src/ui`: the React interface. Player-facing strings are in `src/i18n`.
 
 Each push to `main` is checked, then published on GitHub Pages.
+
+## Telemetry
+
+Set `VITE_SENTRY_DSN` when building to send errors and three counters to Sentry; without it nothing is sent. Publishing reads it from the GitHub Actions variable of the same name.
+
+| Metric | Counted when |
+|---|---|
+| `game.started` | The first touch of a game. A restart is a new game, a resumed one is not |
+| `game.failed` | The player gets stuck, once per game. The game can still be won after a rewind |
+| `game.won` | The picture is finished |
+
+Each one carries `origin` (`album`, `photo` or `gift`), `level` (`theme/picture` for the album, `photo/difficulty` or `gift/difficulty` otherwise) and `capacity`, plus `theme` for the album or `difficulty` for the rest. Pictures and photos are never sent.
