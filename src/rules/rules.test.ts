@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kitten } from '../pictures/animals.ts'
+import { kitten } from '../pictures/testing/kitten.ts'
 import { type GameState, groupAt, isStuck, isWon, touch } from './game.ts'
 import type { Picture } from './level.ts'
 import { isForgiving, makeLevel, proves } from './makeLevel.ts'
@@ -98,4 +98,9 @@ describe('session', () => {
     expect(stuck(earlier)).toBe(false)
     expect(hint(earlier, random)).not.toBeNull()
   })
+})
+
+it('groups gems that only touch by a corner', () => {
+  const picture = { width: 2, height: 2, palette: ['#000000', '#ffffff'], backings: [0, 1, 1, 0] }
+  expect(groupAt(picture, [1, 0, 0, 1], 0)).toEqual([0, 3])
 })

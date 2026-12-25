@@ -5,8 +5,10 @@ import { updateLibrary, useLibrary } from '../library/storage.ts'
 import { ALBUM, pageOf, THEMES } from '../pictures/album.ts'
 import { Bunny } from './Bunny.tsx'
 import { Dialog } from './Dialog.tsx'
+import { Icon } from './Icon.tsx'
 import { LevelCard } from './LevelCard.tsx'
 import { PhotoSection } from './PhotoSection.tsx'
+import { SettingsDialog } from './SettingsDialog.tsx'
 import { ShareDialog } from './ShareDialog.tsx'
 import { titleOf } from './titleOf.ts'
 
@@ -19,6 +21,7 @@ interface Props {
 export const Home = ({ notice, onImport, onPlay }: Props) => {
   const library = useLibrary()
   const [shared, setShared] = useState<PhotoLevel | null>(null)
+  const [settling, setSettling] = useState(false)
   const [doomed, setDoomed] = useState<PhotoLevel | null>(null)
   const stars = ALBUM.reduce((sum, { id }) => sum + (library.results[id]?.stars ?? 0), 0)
 
@@ -30,6 +33,9 @@ export const Home = ({ notice, onImport, onPlay }: Props) => {
           <h1>Unscrambl’Art</h1>
           <p>{texts.albumStars(stars, ALBUM.length * 3)}</p>
         </div>
+        <button className="round" aria-label={texts.settings} onClick={() => setSettling(true)}>
+          <Icon name="settings" />
+        </button>
       </div>
       {notice && (
         <p className="warning" role="status">
@@ -51,6 +57,7 @@ export const Home = ({ notice, onImport, onPlay }: Props) => {
           </section>
         ))}
       </div>
+      {settling && <SettingsDialog onClose={() => setSettling(false)} />}
       {shared && <ShareDialog level={shared} onClose={() => setShared(null)} />}
       {doomed && (
         <Dialog mood="worried" title={texts.removeTitle(titleOf(doomed))} text={texts.removeText}>

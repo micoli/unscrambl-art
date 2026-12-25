@@ -1,4 +1,4 @@
-import type { Picture } from '../rules/level.ts'
+import type { Picture } from '../../rules/level.ts'
 
 /** Reads a picture drawn with one character per cell. */
 export const parsePicture = (rows: readonly string[], colours: Record<string, string>): Picture => {

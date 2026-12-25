@@ -7,6 +7,7 @@ import { listenToGestures } from './gestures.ts'
 import { type Layout, layOut } from './layout.ts'
 import { paintBacking, paintBelt, paintCard, paintHint, paintHollow, paintLoad, paintSparkle, paintTapes } from './paint.ts'
 import type { Sprite } from './Sprite.ts'
+import { paintSymbol } from './symbols.ts'
 import { Track } from './track.ts'
 
 const LAP = 4000
@@ -27,6 +28,8 @@ const eased = (share: number) => share * share * (3 - 2 * share)
 /** Draws the level and animates what the rules have already decided. */
 export class Stage {
   onTouch: (cell: number) => void = () => {}
+  /** Called when gems reach their home, once for all those arriving together. */
+  onLanded: () => void = () => {}
   /** Called each time the last travelling gem has arrived. */
   onSettled: () => void = () => {}
 
@@ -51,9 +54,10 @@ export class Stage {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly picture: Picture,
+    private readonly symbols: boolean,
   ) {
     this.context = canvas.getContext('2d')!
-    this.art = gemArt(picture.palette)
+    this.art = gemArt(picture.palette, symbols)
     this.layout = layOut(1, 1, picture)
     this.track = new Track(this.layout.belt, this.layout.band)
     this.resizing = new ResizeObserver(() => this.resize())
@@ -190,15 +194,20 @@ export class Stage {
   /** Advances the travels, and reports the moment the last one ends. */
   private advance(time: number) {
     let travelling = false
+    let landed = false
     for (const sprite of this.sprites) {
       if (sprite.flight && time >= sprite.flight.start + sprite.flight.duration) {
         sprite.flight = null
-        if (sprite.slot === null) this.sparkles.push({ cell: sprite.cell!, start: time })
+        if (sprite.slot === null) {
+          this.sparkles.push({ cell: sprite.cell!, start: time })
+          landed = true
+        }
       }
       if (sprite.slot !== null && sprite.cell !== null && !sprite.flight && this.atExit(sprite.slot, time)) this.release(sprite, time)
       travelling ||= sprite.flight !== null || (sprite.slot !== null && sprite.cell !== null)
     }
     this.sparkles = this.sparkles.filter(({ start }) => time - start < SPARKLE)
+    if (landed) this.onLanded()
     if (!this.busy || travelling) return
     this.busy = false
     this.onSettled()
@@ -239,15 +248,14 @@ export class Stage {
     for (const sprite of resting) vacant.delete(sprite.cell!)
 
     picture.backings.forEach((colour, cell) => paintBacking(context, picture.palette[colour]!, this.cellBox(cell)))
-    for (const cell of vacant) paintHollow(context, this.cellBox(cell))
+    for (const cell of vacant) this.drawVacant(cell)
     for (const { colour, cell } of resting) {
       const box = this.cellBox(cell!)
       if (colour === picture.backings[cell!]) {
         context.drawImage(this.art[colour]!.home, box.x, box.y, box.width + 0.5, box.height + 0.5)
         continue
       }
-      const inset = box.width * 0.09
-      context.drawImage(this.art[colour]!.loose, box.x + inset, box.y + inset, box.width - 2 * inset, box.height - 2 * inset)
+      this.drawLoose(colour, cell!, box)
     }
     for (const { cell, start } of this.sparkles) {
       const box = this.cellBox(cell)
@@ -261,6 +269,25 @@ export class Stage {
       this.cellBox(this.hinted),
       time,
     )
+  }
+
+  private drawVacant(cell: number) {
+    const box = this.cellBox(cell)
+    if (!this.symbols) return paintHollow(this.context, box)
+    const { x, y } = centre(box)
+    paintSymbol(this.context, this.picture.backings[cell]!, this.picture.palette, x, y, box.width * 0.5)
+  }
+
+  private drawLoose(colour: number, cell: number, box: Box) {
+    const { context } = this
+    if (!this.symbols) {
+      const inset = box.width * 0.09
+      return context.drawImage(this.art[colour]!.loose, box.x + inset, box.y + inset, box.width - 2 * inset, box.height - 2 * inset)
+    }
+    // The gem leaves a corner free, where the backing shows its own symbol.
+    context.drawImage(this.art[colour]!.loose, box.x + box.width * 0.02, box.y + box.width * 0.02, box.width * 0.74, box.height * 0.74)
+    const corner = box.width * 0.82
+    paintSymbol(context, this.picture.backings[cell]!, this.picture.palette, box.x + corner, box.y + corner, box.width * 0.3)
   }
 
   private drawTravellers(time: number) {

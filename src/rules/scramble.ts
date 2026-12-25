@@ -18,13 +18,15 @@ const shuffled = <T>(items: readonly T[], random: Random): T[] => {
 }
 
 const LARGEST_PATCH = 24
+/** Large pictures get larger patches, or they would take hundreds of touches. */
+const PATCH_SHARE = 1 / 18
 
 /** Cuts the gems into patches of one colour, and spreads each colour evenly among the others. */
-const patchwork = (gems: readonly number[], random: Random): number[] => {
+const patchwork = (gems: readonly number[], largest: number, random: Random): number[] => {
   const byColour = Map.groupBy(gems, (colour) => colour)
   return [...byColour.values()]
     .flatMap((same) => {
-      const count = Math.ceil(same.length / LARGEST_PATCH)
+      const count = Math.ceil(same.length / largest)
       const size = Math.ceil(same.length / count)
       const phase = random()
       return Array.from({ length: count }, (_, index) => ({
@@ -53,10 +55,11 @@ export const scramble = (picture: Picture, random: Random): number[] => {
 
   const shifted = order.map((_, index) => backings[order[(index + shift) % order.length]!]!)
   const gems = new Array<number>(order.length)
+  const largest = Math.max(LARGEST_PATCH, order.length * PATCH_SHARE)
   let start = 0
   for (const colour of colours) {
     const cells = order.slice(start, start + backings.filter((backing) => backing === colour).length)
-    const patches = patchwork(shifted.slice(start, start + cells.length), random)
+    const patches = patchwork(shifted.slice(start, start + cells.length), largest, random)
     cells.forEach((cell, index) => {
       gems[cell] = patches[index]!
     })

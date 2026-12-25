@@ -1,21 +1,9 @@
-import type { AlbumId, Theme } from '../pictures/album.ts'
+import type { Settings } from '../settings/settings.ts'
+import { PICTURES_EN, PICTURES_FR, THEMES_EN, THEMES_FR } from './pictures.ts'
 
 const fr = {
-  pictures: {
-    heart: 'Cœur',
-    rainbow: 'Arc-en-ciel',
-    castle: 'Château',
-    strawberry: 'Fraise',
-    cupcake: 'Cupcake',
-    iceCream: 'Glace',
-    daisy: 'Fleur',
-    mushroom: 'Champignon',
-    butterfly: 'Papillon',
-    kitten: 'Petit chat',
-    bunny: 'Lapin',
-    panda: 'Panda',
-  } satisfies Record<AlbumId, string>,
-  themes: { dreams: 'Rêves', sweets: 'Douceurs', garden: 'Jardin', animals: 'Animaux' } satisfies Record<Theme, string>,
+  pictures: PICTURES_FR,
+  themes: THEMES_FR,
   home: 'Accueil',
   albumStars: (won: number, all: number) => `${won} étoile${won > 1 ? 's' : ''} sur ${all}`,
   stars: (count: number) => `${count} étoile${count > 1 ? 's' : ''} sur 3`,
@@ -41,6 +29,11 @@ const fr = {
   copy: 'Copier le lien',
   copied: 'Lien copié !',
   brokenLink: 'Ce lien est incomplet : demande à le recevoir à nouveau.',
+  settings: 'Réglages',
+  settingNames: { sounds: 'Sons', vibrations: 'Vibrations', symbols: 'Symboles' } satisfies Record<keyof Settings, string>,
+  symbolsHelp: 'Les symboles ajoutent une forme à chaque couleur.',
+  install: 'Installer le jeu',
+  installByHand: 'Pour installer le jeu : menu Partager, puis « Sur l’écran d’accueil ».',
   storageFull: 'La mémoire est pleine : supprime une photo pour garder ta partie.',
   next: 'Image suivante',
   importTitle: 'Joue avec ta photo',
@@ -77,21 +70,8 @@ const fr = {
 }
 
 const en: typeof fr = {
-  pictures: {
-    heart: 'Heart',
-    rainbow: 'Rainbow',
-    castle: 'Castle',
-    strawberry: 'Strawberry',
-    cupcake: 'Cupcake',
-    iceCream: 'Ice cream',
-    daisy: 'Flower',
-    mushroom: 'Mushroom',
-    butterfly: 'Butterfly',
-    kitten: 'Kitten',
-    bunny: 'Bunny',
-    panda: 'Panda',
-  },
-  themes: { dreams: 'Dreams', sweets: 'Sweets', garden: 'Garden', animals: 'Animals' },
+  pictures: PICTURES_EN,
+  themes: THEMES_EN,
   home: 'Home',
   albumStars: (won, all) => `${won} star${won === 1 ? '' : 's'} out of ${all}`,
   stars: (count) => `${count} star${count === 1 ? '' : 's'} out of 3`,
@@ -117,6 +97,11 @@ const en: typeof fr = {
   copy: 'Copy the link',
   copied: 'Link copied!',
   brokenLink: 'This link is incomplete: ask for it again.',
+  settings: 'Settings',
+  settingNames: { sounds: 'Sounds', vibrations: 'Vibrations', symbols: 'Symbols' },
+  symbolsHelp: 'Symbols add a shape to each colour.',
+  install: 'Install the game',
+  installByHand: 'To install the game: Share menu, then “Add to Home Screen”.',
   storageFull: 'Storage is full: delete a photo to keep your game.',
   next: 'Next picture',
   importTitle: 'Play with your photo',

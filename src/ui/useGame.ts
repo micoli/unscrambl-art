@@ -1,8 +1,10 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
+import { feel } from '../feel/feel.ts'
 import { texts } from '../i18n/texts.ts'
 import { homeCount } from '../rules/game.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, hint, play, rewind, type Session, startSession, stuck, touchCount, undo, won } from '../rules/session.ts'
+import { currentSettings } from '../settings/storage.ts'
 import { Stage } from '../view/Stage.ts'
 
 const HELP_TOUCHES = 2
@@ -28,15 +30,21 @@ export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, start: Sess
   }
 
   useEffect(() => {
-    const view = new Stage(canvas.current!, latest.current.level)
+    const view = new Stage(canvas.current!, latest.current.level, currentSettings().symbols)
     stage.current = view
     view.show(current(latest.current), latest.current.capacity)
-    view.onSettled = () => setSettled(true)
+    view.onLanded = feel.land
+    view.onSettled = () => {
+      setSettled(true)
+      if (won(latest.current)) feel.win()
+      else if (stuck(latest.current)) feel.stuck()
+    }
     view.onTouch = (cell) => {
       const played = play(latest.current, cell)
       if (!played) return
       keep(played.session)
       setSettled(false)
+      feel.lift()
       view.animate(played.result)
     }
     return () => view.dispose()

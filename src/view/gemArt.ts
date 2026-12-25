@@ -1,4 +1,5 @@
 import { darker, lighter } from './colour.ts'
+import { paintSymbol } from './symbols.ts'
 
 const ART_SIZE = 96
 
@@ -76,5 +77,9 @@ export interface GemArt {
   home: HTMLCanvasElement
 }
 
-export const gemArt = (palette: readonly string[]): GemArt[] =>
-  palette.map((colour) => ({ loose: looseGem(colour), home: homeGem(colour) }))
+export const gemArt = (palette: readonly string[], symbols: boolean): GemArt[] =>
+  palette.map((colour, index) => {
+    const art = { loose: looseGem(colour), home: homeGem(colour) }
+    if (symbols) paintSymbol(art.loose.getContext('2d')!, index, palette, ART_SIZE / 2, ART_SIZE * 0.47, ART_SIZE * 0.56)
+    return art
+  })

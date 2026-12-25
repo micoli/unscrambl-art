@@ -5,7 +5,7 @@ const VERSION = 1
 const HEADER = 6
 const BITS = 3
 const MOST_COLOURS = 2 ** BITS
-const LARGEST_SIDE = 40
+const LARGEST_SIDE = 48
 
 export interface Gift {
   picture: Picture

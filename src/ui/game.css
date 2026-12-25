@@ -536,6 +536,46 @@ input:focus-visible {
   text-align: center;
 }
 
+.banner .round {
+  margin-left: auto;
+  background: #c9a7f0;
+}
+
+.choices .toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f6ecfb;
+  color: inherit;
+}
+
+.toggle span {
+  width: 50px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 15px;
+  background: #cdbbd9;
+  transition: background 0.15s;
+}
+
+.toggle span::after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.toggle[aria-checked="true"] span {
+  background: #d9437f;
+}
+
+.toggle[aria-checked="true"] span::after {
+  transform: translateX(20px);
+}
+
 .pages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));

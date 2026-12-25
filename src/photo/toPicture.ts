@@ -92,12 +92,8 @@ const withoutSpecks = (grid: Grid, backings: readonly number[], palette: readonl
   return clean
 }
 
-/** Null when the photo has a single colour, since there is nothing to scramble. */
-export const toPicture = (pixels: Pixels, colours: number): Picture | null => {
-  const size = pixels.side / SAMPLES
-  const grid = { width: size, height: size }
-  const cells = stretched(cellColours(pixels))
-  const palette = paletteOf(cells, colours)
+/** Null when there is a single colour, since there is nothing to scramble. */
+export const pictureOf = (grid: Grid, cells: readonly Lab[], palette: readonly Lab[], adjust = distinct): Picture | null => {
   const backings = withoutSpecks(
     grid,
     cells.map((colour) => nearest(palette, colour)),
@@ -105,6 +101,12 @@ export const toPicture = (pixels: Pixels, colours: number): Picture | null => {
   )
   const used = [...new Set(backings)]
   if (used.length < 2) return null
-  const shown = distinct(used.map((index) => palette[index]!))
-  return { ...grid, palette: shown.map(toHex), backings: backings.map((index) => used.indexOf(index)) }
+  const shown = adjust(used.map((index) => palette[index]!))
+  return { width: grid.width, height: grid.height, palette: shown.map(toHex), backings: backings.map((index) => used.indexOf(index)) }
+}
+
+export const toPicture = (pixels: Pixels, colours: number): Picture | null => {
+  const size = pixels.side / SAMPLES
+  const cells = stretched(cellColours(pixels))
+  return pictureOf({ width: size, height: size }, cells, paletteOf(cells, colours))
 }

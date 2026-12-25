@@ -9,3 +9,10 @@ export const mix = (colour: string, other: string, share: number) => {
 
 export const lighter = (colour: string, share: number) => mix(colour, '#ffffff', share)
 export const darker = (colour: string, share: number) => mix(colour, '#5b2a5e', share)
+
+const LIGHT = 140
+
+export const inkOn = (colour: string) => {
+  const [red, green, blue] = channels(colour) as [number, number, number]
+  return 0.299 * red + 0.587 * green + 0.114 * blue > LIGHT ? '#3d1c47' : '#ffffff'
+}

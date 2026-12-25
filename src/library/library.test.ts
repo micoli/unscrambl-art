@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALBUM, pageOf } from '../pictures/album.ts'
-import { heart } from '../pictures/dreams.ts'
+import { heart } from '../pictures/testing/heart.ts'
 import { makeLevel } from '../rules/makeLevel.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, play, type Session, startSession, undo } from '../rules/session.ts'
@@ -14,7 +14,7 @@ const touched = (session: Session, count: number) =>
   session.level.proof.slice(session.touches.length, session.touches.length + count).reduce((now, cell) => play(now, cell)!.session, session)
 
 describe('album', () => {
-  const [first, second, third] = pageOf('sweets')
+  const [first, second, third] = pageOf('tea')
 
   it('opens the pictures of a theme one win at a time', () => {
     expect(isOpen(EMPTY_LIBRARY, first!)).toBe(true)

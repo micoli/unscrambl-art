@@ -37,7 +37,7 @@ Said of a gem lying on a backing of its own colour.
 _Avoid_: Solved, matched, correct
 
 **Group**:
-Neighbouring gems of the same colour that leave together when one is touched.
+Neighbouring gems of the same colour, diagonals included, that leave together when one is touched.
 _Avoid_: Cluster, block, chain
 
 **Belt**:

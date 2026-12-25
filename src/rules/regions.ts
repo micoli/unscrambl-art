@@ -3,6 +3,17 @@ export interface Grid {
   height: number
 }
 
+const AROUND = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+] as const
+
 /** The cells reached from a start through neighbours that all pass the test, nearest first. */
 export const spread = ({ width, height }: Grid, start: number, belongs: (cell: number) => boolean): number[] => {
   const reached = [start]
@@ -16,10 +27,10 @@ export const spread = ({ width, height }: Grid, start: number, belongs: (cell: n
   for (let index = 0; index < reached.length; index++) {
     const cell = reached[index]!
     const column = cell % width
-    if (column > 0) visit(cell - 1)
-    if (column < width - 1) visit(cell + 1)
-    if (cell >= width) visit(cell - width)
-    if (cell < width * (height - 1)) visit(cell + width)
+    const row = Math.floor(cell / width)
+    for (const [x, y] of AROUND) {
+      if (column + x >= 0 && column + x < width && row + y >= 0 && row + y < height) visit(cell + y * width + x)
+    }
   }
   return reached
 }
