@@ -4,6 +4,8 @@
   "id": "./",
   "start_url": "./",
   "scope": "./",
+  "description": "A calm pixel art puzzle, with your own photos too.",
+  "categories": ["games", "puzzle"],
   "display": "standalone",
   "background_color": "#ffe3ee",
   "theme_color": "#ffe3ee",

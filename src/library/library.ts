@@ -62,7 +62,8 @@ export const removePhoto = (library: Library, id: string): Library => ({
 
 export const saveGame = (library: Library, id: string, game: SavedGame): Library => ({
   ...library,
-  games: { ...library.games, [id]: game },
+  // Put back at the end, so that the last game played comes last.
+  games: { ...without(library.games, id), [id]: game },
 })
 
 const isBetter = (result: Result, best: Result | undefined) =>
@@ -79,6 +80,17 @@ export const isOpen = (library: Library, level: AlbumLevel) => {
   const page = pageOf(level.theme)
   const before = page[page.indexOf(level) - 1]
   return !before || library.results[before.id] !== undefined
+}
+
+/** What to offer on the home: the last picture started, or else the first one to win. */
+export const currentGoal = (library: Library): { level: AnyLevel; started: boolean } | undefined => {
+  const started = Object.keys(library.games)
+    .filter((id) => library.games[id]!.touches.length > 0)
+    .flatMap((id) => findLevel(library, id) ?? [])
+    .at(-1)
+  if (started) return { level: started, started: true }
+  const level = ALBUM.find((other) => isOpen(library, other) && !library.results[other.id])
+  return level && { level, started: false }
 }
 
 /** What to offer after a win: the rest of the theme, then any open picture not won yet. */

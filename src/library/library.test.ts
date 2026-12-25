@@ -4,7 +4,7 @@ import { heart } from '../pictures/testing/heart.ts'
 import { makeLevel } from '../rules/makeLevel.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, play, type Session, startSession, undo } from '../rules/session.ts'
-import { addPhoto, EMPTY_LIBRARY, isOpen, nextLevel, recordWin, removePhoto, saveGame } from './library.ts'
+import { addPhoto, currentGoal, EMPTY_LIBRARY, isOpen, nextLevel, recordWin, removePhoto, saveGame } from './library.ts'
 import { toSavedGame, toSession } from './savedGame.ts'
 import { decodeGift, encodeGift } from './shareCode.ts'
 import { starsFor } from './stars.ts'
@@ -28,6 +28,16 @@ describe('album', () => {
   it('offers nothing once everything is won', () => {
     const library = ALBUM.reduce((now, { id }) => recordWin(now, id, { stars: 3, touches: 1 }), EMPTY_LIBRARY)
     expect(nextLevel(library, first!.id)).toBeUndefined()
+  })
+
+  it('brings the player back to the last game started, then to the first picture to win', () => {
+    const start = startSession(makeLevel(heart, WISHES, seededRandom(1)))
+    const game = toSavedGame(touched(start, 1))
+    expect(currentGoal(EMPTY_LIBRARY)).toEqual({ level: ALBUM[0], started: false })
+    const both = saveGame(saveGame(EMPTY_LIBRARY, first!.id, game), ALBUM[0]!.id, game)
+    expect(currentGoal(both)?.level).toBe(ALBUM[0])
+    expect(currentGoal(saveGame(both, first!.id, game))).toEqual({ level: first, started: true })
+    expect(currentGoal(saveGame(EMPTY_LIBRARY, first!.id, toSavedGame(start)))?.started).toBe(false)
   })
 
   it('keeps the best result only', () => {

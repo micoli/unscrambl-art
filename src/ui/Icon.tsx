@@ -4,7 +4,6 @@ const PATHS = {
   extend: 'M12 5 V19 M5 12 H19',
   photo: 'M4 8 h4 l1.5 -3 h5 l1.5 3 h4 v11 h-16 z M12 16.2 a3 3 0 1 0 0 -6 a3 3 0 0 0 0 6',
   home: 'M4 11.5 L12 4.5 L20 11.5 M6.5 10 V19 H17.5 V10',
-  lock: 'M6 11 h12 v9 h-12 z M8.5 11 V8 a3.5 3.5 0 0 1 7 0 V11',
   share: 'M12 15 V4 M8 7.5 L12 3.5 L16 7.5 M5 13 V20 H19 V13',
   remove: 'M5 7 H19 M9 7 V4.5 H15 V7 M7 7 L8 20 H16 L17 7',
   settings: 'M4 7 H11 M17 7 H20 M14 4.5 a2.5 2.5 0 1 0 .01 0 M4 17 H7 M13 17 H20 M10 14.5 a2.5 2.5 0 1 0 .01 0',

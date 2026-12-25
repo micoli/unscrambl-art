@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { texts } from '../i18n/texts.ts'
-import { isOpen, type PhotoLevel, removePhoto } from '../library/library.ts'
+import { type PhotoLevel, removePhoto } from '../library/library.ts'
 import { updateLibrary, useLibrary } from '../library/storage.ts'
-import { ALBUM, pageOf, THEMES } from '../pictures/album.ts'
-import { Bunny } from './Bunny.tsx'
+import { ALBUM, THEMES } from '../pictures/album.ts'
 import { Dialog } from './Dialog.tsx'
-import { Icon } from './Icon.tsx'
-import { LevelCard } from './LevelCard.tsx'
+import { Hero } from './Hero.tsx'
+import { InstallOffer } from './InstallOffer.tsx'
 import { PhotoSection } from './PhotoSection.tsx'
+import { PlayNext } from './PlayNext.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
 import { ShareDialog } from './ShareDialog.tsx'
+import { ThemeSection } from './ThemeSection.tsx'
 import { titleOf } from './titleOf.ts'
 
 interface Props {
@@ -27,16 +28,9 @@ export const Home = ({ notice, onImport, onPlay }: Props) => {
 
   return (
     <div className="home">
-      <div className="banner">
-        <Bunny mood="calm" />
-        <div>
-          <h1>Unscrambl’Art</h1>
-          <p>{texts.albumStars(stars, ALBUM.length * 3)}</p>
-        </div>
-        <button className="round" aria-label={texts.settings} onClick={() => setSettling(true)}>
-          <Icon name="settings" />
-        </button>
-      </div>
+      <Hero stars={stars} all={ALBUM.length * 3} onSettings={() => setSettling(true)} />
+      <PlayNext library={library} onPlay={onPlay} />
+      <InstallOffer />
       {notice && (
         <p className="warning" role="status">
           {notice}
@@ -45,16 +39,7 @@ export const Home = ({ notice, onImport, onPlay }: Props) => {
       <PhotoSection library={library} onAdd={onImport} onPlay={onPlay} onShare={setShared} onRemove={setDoomed} />
       <div className="pages">
         {THEMES.map((theme) => (
-          <section key={theme} className="page">
-            <div className="heading">
-              <h2>{texts.themes[theme]}</h2>
-            </div>
-            <div className="cards">
-              {pageOf(theme).map((level) => (
-                <LevelCard key={level.id} level={level} library={library} open={isOpen(library, level)} onPlay={() => onPlay(level.id)} />
-              ))}
-            </div>
-          </section>
+          <ThemeSection key={theme} theme={theme} library={library} onPlay={onPlay} />
         ))}
       </div>
       {settling && <SettingsDialog onClose={() => setSettling(false)} />}
