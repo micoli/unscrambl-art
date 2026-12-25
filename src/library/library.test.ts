@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { ALBUM, pageOf } from '../pictures/album.ts'
+import { heart } from '../pictures/dreams.ts'
+import { makeLevel } from '../rules/makeLevel.ts'
+import { seededRandom } from '../rules/random.ts'
+import { current, extendBelt, play, type Session, startSession, undo } from '../rules/session.ts'
+import { addPhoto, EMPTY_LIBRARY, isOpen, nextLevel, recordWin, removePhoto, saveGame } from './library.ts'
+import { toSavedGame, toSession } from './savedGame.ts'
+import { decodeGift, encodeGift } from './shareCode.ts'
+import { starsFor } from './stars.ts'
+
+const WISHES = { capacity: 30, forgiving: true }
+const touched = (session: Session, count: number) =>
+  session.level.proof.slice(session.touches.length, session.touches.length + count).reduce((now, cell) => play(now, cell)!.session, session)
+
+describe('album', () => {
+  const [first, second, third] = pageOf('sweets')
+
+  it('opens the pictures of a theme one win at a time', () => {
+    expect(isOpen(EMPTY_LIBRARY, first!)).toBe(true)
+    expect(isOpen(EMPTY_LIBRARY, second!)).toBe(false)
+    const library = recordWin(EMPTY_LIBRARY, first!.id, { stars: 1, touches: 90 })
+    expect(isOpen(library, second!)).toBe(true)
+    expect(isOpen(library, third!)).toBe(false)
+    expect(nextLevel(library, first!.id)).toBe(second)
+  })
+
+  it('offers nothing once everything is won', () => {
+    const library = ALBUM.reduce((now, { id }) => recordWin(now, id, { stars: 3, touches: 1 }), EMPTY_LIBRARY)
+    expect(nextLevel(library, first!.id)).toBeUndefined()
+  })
+
+  it('keeps the best result only', () => {
+    const good = recordWin(EMPTY_LIBRARY, 'heart', { stars: 3, touches: 20 })
+    expect(recordWin(good, 'heart', { stars: 1, touches: 60 }).results.heart).toEqual({ stars: 3, touches: 20 })
+    expect(recordWin(good, 'heart', { stars: 3, touches: 18 }).results.heart?.touches).toBe(18)
+  })
+})
+
+describe('photos', () => {
+  it('are numbered, kept once each, and removed with all that depends on them', () => {
+    const { library, photo } = addPhoto(EMPTY_LIBRARY, 'photo', heart, WISHES)
+    expect(addPhoto(library, 'gift', heart, WISHES).photo).toBe(photo)
+    const other = { ...heart, palette: [...heart.palette].reverse() }
+    expect(addPhoto(library, 'photo', other, WISHES).photo.number).toBe(2)
+    const won = recordWin(library, photo.id, { stars: 2, touches: 30 })
+    expect(removePhoto(won, photo.id)).toEqual(EMPTY_LIBRARY)
+  })
+})
+
+describe('saved game', () => {
+  const start = startSession(makeLevel(heart, { capacity: 20, forgiving: true }, seededRandom(2)))
+
+  it('gives back the position and what came before it', () => {
+    const session = touched(start, 4)
+    const saved = JSON.parse(JSON.stringify(saveGame(EMPTY_LIBRARY, 'heart', toSavedGame(session)))).games.heart
+    expect(toSession(heart, saved)).toEqual(session)
+  })
+
+  it('remembers when the belt was extended, even after undoing further', () => {
+    const extended = touched(extendBelt(touched(start, 3)), 1)
+    expect(toSession(heart, toSavedGame(extended))).toEqual(extended)
+    const undone = touched(undo(undo(undo(extended))), 2)
+    expect(current(toSession(heart, toSavedGame(undone))!)).toEqual(current(undone))
+  })
+
+  it('is dropped when the picture changed', () => {
+    expect(toSession({ ...heart, backings: heart.backings.slice(1) }, toSavedGame(start))).toBeNull()
+  })
+})
+
+describe('share code', () => {
+  it('gives back every picture of the album', () => {
+    for (const { picture, wishes } of ALBUM) expect(decodeGift(encodeGift({ picture, wishes }))).toEqual({ picture, wishes })
+  })
+
+  it.each(['', 'hello', '!!!', 'AQID', `${encodeGift({ picture: heart, wishes: WISHES })}AAAA`])('refuses %j', (text) => {
+    expect(decodeGift(text)).toBeNull()
+  })
+})
+
+it('gives stars by comparison with the proof', () => {
+  expect(starsFor(40, 40, false)).toBe(3)
+  expect(starsFor(40, 40, true)).toBe(2)
+  expect(starsFor(60, 40, false)).toBe(2)
+  expect(starsFor(100, 40, false)).toBe(1)
+})

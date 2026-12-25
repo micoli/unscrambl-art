@@ -1,0 +1,73 @@
+import { mirrored, parsePicture } from './parsePicture.ts'
+
+export const kitten = parsePicture(
+  mirrored([
+    '.........',
+    '..K....Y.',
+    '.KWK..YYY',
+    '.KWWK..Y.',
+    '.KPWWKKKK',
+    '.KPPWWWWW',
+    '.KPWWWWWW',
+    '.KWWWWWWW',
+    'KWWWWWWWW',
+    'KWWKKWWWW',
+    'KWWKKWWWW',
+    'KWWKKWWWP',
+    'KPPWWWWWK',
+    'KPPWWWKKW',
+    '.KWWWWWWW',
+    '..KKKKKKK',
+    '..RRRRRYY',
+    '..RRRR.YY',
+  ]),
+  { '.': '#8ecdf2', K: '#6b4a7d', W: '#fff3e2', P: '#ff9ec4', R: '#ef4f86', Y: '#ffc94d' },
+)
+
+export const bunny = parsePicture(
+  mirrored([
+    '...WW....',
+    '..WPPW...',
+    '..WPPW...',
+    '..WPPW...',
+    '..WPPW...',
+    '..WWPW...',
+    '...WWWWWW',
+    '..WWWWWWW',
+    '.WWWWWWWW',
+    '.WWWKKWWW',
+    '.WWWKKWWW',
+    '.WWWKKWWW',
+    '.WPPWWWWP',
+    '.WPPWWWWK',
+    '..WWWWWKK',
+    '...WWWWWW',
+    '..RRRRRYY',
+    '..RRR..YY',
+  ]),
+  { '.': '#c3b0f4', W: '#fff6ea', P: '#ffa6c8', K: '#6b4a7d', R: '#ef4f86', Y: '#ffc94d' },
+)
+
+export const panda = parsePicture(
+  mirrored([
+    '.........',
+    '.KKK.....',
+    'KKKKWWWWW',
+    'KKKWWWWWW',
+    '.KWWWWWWW',
+    '.WWWWWWWW',
+    '.WWKKKWWW',
+    'WWKKKKWWW',
+    'WWKKWKWWW',
+    'WWKKKKWWW',
+    'WWWKKWWWK',
+    'WPPWWWWWK',
+    'WPPWWWKKW',
+    '.WWWWWWWW',
+    '..WWWWWWW',
+    '..GGGGGGG',
+    '.GGGGGGGG',
+    '.........',
+  ]),
+  { '.': '#ffd978', K: '#5a4a6d', W: '#fffaf5', P: '#ff9ec4', G: '#5cc3a0' },
+)

@@ -67,3 +67,25 @@ _Avoid_: Solution, walkthrough
 **Forgiving**:
 Said of a level whose first touch can never leave it stuck.
 _Avoid_: Easy, safe
+
+### Collection
+
+**Album**:
+The pictures that come with the game, sorted by theme.
+_Avoid_: Gallery, campaign, world
+
+**Theme**:
+A page of the album. Its first picture is open, and each win opens the next.
+_Avoid_: Chapter, category, pack
+
+**My photos**:
+The pictures a player made or received. They are always open and can be played again at will.
+_Avoid_: Custom levels, imports
+
+**Gift**:
+A picture received by link. It holds the pixels only, never the original photo.
+_Avoid_: Shared level, invite
+
+**Stars**:
+One to three, by comparing the touches of a win with those of the proof. An extended belt costs the third.
+_Avoid_: Score, rating

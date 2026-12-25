@@ -2,7 +2,7 @@ interface Props {
   label: string
   camera?: boolean
   quiet?: boolean
-  onPick: (file: File) => void
+  onPick: (files: File[]) => void
 }
 
 export const PhotoButton = ({ label, camera, quiet, onPick }: Props) => (
@@ -11,12 +11,13 @@ export const PhotoButton = ({ label, camera, quiet, onPick }: Props) => (
     <input
       type="file"
       accept="image/*"
+      multiple={!camera}
       capture={camera ? 'environment' : undefined}
       onChange={(event) => {
-        const file = event.target.files?.[0]
+        const files = [...(event.target.files ?? [])]
         // Emptied so that picking the same photo again still counts as a change.
         event.target.value = ''
-        if (file) onPick(file)
+        if (files.length > 0) onPick(files)
       }}
     />
   </label>

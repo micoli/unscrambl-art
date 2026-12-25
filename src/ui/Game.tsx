@@ -1,11 +1,14 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { texts } from '../i18n/texts.ts'
-import type { Round } from '../levels/round.ts'
-import { EXTRA_ROOM } from '../rules/session.ts'
+import type { AnyLevel } from '../library/library.ts'
+import type { Stars } from '../library/stars.ts'
+import { EXTRA_ROOM, type Session } from '../rules/session.ts'
 import type { Mood } from './Bunny.tsx'
 import { Confetti } from './Confetti.tsx'
 import { Dialog } from './Dialog.tsx'
 import { Header } from './Header.tsx'
+import { ShareDialog } from './ShareDialog.tsx'
+import { StarRow } from './StarRow.tsx'
 import { ToolButton } from './ToolButton.tsx'
 import { useGame } from './useGame.ts'
 
@@ -15,21 +18,28 @@ const moodOf = (won: boolean, stuck: boolean): Mood => {
 }
 
 interface Props {
-  round: Round
-  onRenew: () => void
-  onPhoto: () => void
+  level: AnyLevel
+  title: string
+  start: Session
+  warning: string | null
+  starsOf: (session: Session) => Stars
+  onChange: (session: Session) => void
+  onHome: () => void
+  onAgain: () => void
+  onNext: (() => void) | undefined
 }
 
-export const Game = ({ round, onRenew, onPhoto }: Props) => {
+export const Game = ({ level, title, start, warning, starsOf, onChange, onHome, onAgain, onNext }: Props) => {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const game = useGame(canvas, round.level)
+  const game = useGame(canvas, start, onChange)
+  const [sharing, setSharing] = useState(false)
   const started = game.touches > 0
 
   return (
     <main>
-      <Header title={round.title} mood={moodOf(game.won, game.stuck)} touches={game.touches} progress={game.progress} onPhoto={onPhoto} />
+      <Header title={title} mood={moodOf(game.won, game.stuck)} touches={game.touches} progress={game.progress} onHome={onHome} />
       <p className="notice" role="status">
-        {game.notice}
+        {warning ?? game.notice}
       </p>
       <canvas ref={canvas} />
       <nav>
@@ -42,7 +52,7 @@ export const Game = ({ round, onRenew, onPhoto }: Props) => {
           disabled={game.extended || !game.playing}
           onClick={game.extend}
         />
-        <ToolButton icon="restart" label={texts.restart} disabled={!started} onClick={game.restart} />
+        <ToolButton icon="restart" label={texts.restart} disabled={!started || !game.playing} onClick={game.restart} />
       </nav>
       {game.stuck && (
         <Dialog mood="worried" title={texts.stuckTitle} text={texts.stuckText}>
@@ -57,14 +67,28 @@ export const Game = ({ round, onRenew, onPhoto }: Props) => {
           </button>
         </Dialog>
       )}
-      {game.won && (
+      {game.won && !sharing && (
         <>
           <Confetti />
-          <Dialog mood="delighted" title={texts.wonTitle} text={texts.wonText(game.touches)}>
-            <button onClick={onRenew}>{texts.again}</button>
+          <Dialog
+            mood="delighted"
+            title={texts.wonTitle}
+            text={texts.wonText(game.touches)}
+            extra={<StarRow stars={starsOf(game.session)} />}
+          >
+            {onNext && <button onClick={onNext}>{texts.next}</button>}
+            <div className="pair">
+              <button className={onNext && 'quiet'} onClick={onAgain}>
+                {texts.again}
+              </button>
+              <button className="quiet" onClick={() => setSharing(true)}>
+                {texts.share}
+              </button>
+            </div>
           </Dialog>
         </>
       )}
+      {sharing && <ShareDialog level={level} onClose={() => setSharing(false)} />}
     </main>
   )
 }

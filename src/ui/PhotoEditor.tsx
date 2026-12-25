@@ -16,11 +16,12 @@ import { usePhotoLevel } from './usePhotoLevel.ts'
 
 interface Props {
   photo: ImageBitmap
-  onPick: (file: File) => void
-  onPlay: (level: Level, wishes: Wishes) => void
+  action: string
+  onPick: (files: File[]) => void
+  onKeep: (level: Level, wishes: Wishes) => void
 }
 
-export const PhotoEditor = ({ photo, onPick, onPlay }: Props) => {
+export const PhotoEditor = ({ photo, action, onPick, onKeep }: Props) => {
   const [crop, setCrop] = useState(() => centredCrop(photo))
   const [size, setSize] = useState(22)
   const [colours, setColours] = useState(6)
@@ -40,7 +41,7 @@ export const PhotoEditor = ({ photo, onPick, onPlay }: Props) => {
   return (
     <div className="editor">
       <CropFrame photo={photo} onCrop={setCrop}>
-        {picture ? <PicturePreview picture={picture} /> : <PhotoThumb photo={photo} crop={crop} />}
+        {picture ? <PicturePreview picture={picture} cell={20} /> : <PhotoThumb photo={photo} crop={crop} />}
       </CropFrame>
       <div className="settings">
         <p className="tip">{texts.cropTip}</p>
@@ -56,8 +57,8 @@ export const PhotoEditor = ({ photo, onPick, onPlay }: Props) => {
           {forecast()}
         </p>
         <div className="choices">
-          <button disabled={!level} onClick={() => level && onPlay(level, wishes)}>
-            {texts.play}
+          <button disabled={!level} onClick={() => level && onKeep(level, wishes)}>
+            {action}
           </button>
           <PhotoButton label={texts.otherPhoto} quiet onPick={onPick} />
         </div>

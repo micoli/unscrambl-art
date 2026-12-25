@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kitten } from '../pictures/kitten.ts'
+import { kitten } from '../pictures/animals.ts'
 import { type GameState, groupAt, isStuck, isWon, touch } from './game.ts'
 import type { Picture } from './level.ts'
 import { isForgiving, makeLevel, proves } from './makeLevel.ts'

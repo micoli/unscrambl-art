@@ -7,10 +7,10 @@ interface Props {
   mood: Mood
   touches: number
   progress: number
-  onPhoto: () => void
+  onHome: () => void
 }
 
-export const Header = ({ title, mood, touches, progress, onPhoto }: Props) => (
+export const Header = ({ title, mood, touches, progress, onHome }: Props) => (
   <header>
     <Bunny mood={mood} />
     <div className="label">
@@ -22,8 +22,8 @@ export const Header = ({ title, mood, touches, progress, onPhoto }: Props) => (
         <div style={{ width: `${progress * 100}%` }} />
       </div>
     </div>
-    <button className="round" aria-label={texts.importTitle} onClick={onPhoto}>
-      <Icon name="photo" />
+    <button className="round" aria-label={texts.home} onClick={onHome}>
+      <Icon name="home" />
     </button>
   </header>
 )

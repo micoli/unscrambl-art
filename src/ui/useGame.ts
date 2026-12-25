@@ -1,15 +1,14 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { texts } from '../i18n/texts.ts'
 import { homeCount } from '../rules/game.ts'
-import type { Level } from '../rules/level.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, hint, play, rewind, type Session, startSession, stuck, touchCount, undo, won } from '../rules/session.ts'
 import { Stage } from '../view/Stage.ts'
 
 const HELP_TOUCHES = 2
 
-export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, level: Level) => {
-  const [session, setSession] = useState(() => startSession(level))
+export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, start: Session, onChange: (session: Session) => void) => {
+  const [session, setSession] = useState(start)
   const [settled, setSettled] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
   const latest = useRef(session)
@@ -19,6 +18,7 @@ export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, level: Leve
     latest.current = next
     setSession(next)
     setNotice(null)
+    onChange(next)
   }
 
   const jumpTo = (next: Session) => {
@@ -50,9 +50,10 @@ export const useGame = (canvas: RefObject<HTMLCanvasElement | null>, level: Leve
 
   const { gems } = current(session)
   return {
+    session,
     touches: touchCount(session),
     progress: homeCount(session.level, gems) / gems.length,
-    extended: session.extended,
+    extended: session.extendedAt !== null,
     won: settled && won(session),
     stuck: settled && stuck(session),
     playing: !won(session),

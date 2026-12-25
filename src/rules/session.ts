@@ -8,7 +8,9 @@ export const EXTRA_ROOM = 12
 export interface Session {
   level: Level
   capacity: number
-  extended: boolean
+  /** How many touches had been played when the belt was extended. */
+  extendedAt: number | null
+  touches: readonly number[]
   /** Every position since the start, the current one last. */
   history: readonly GameState[]
 }
@@ -16,26 +18,31 @@ export interface Session {
 export const startSession = (level: Level): Session => ({
   level,
   capacity: level.capacity,
-  extended: false,
+  extendedAt: null,
+  touches: [],
   history: [{ gems: level.scramble, belt: [] }],
 })
 
 export const current = (session: Session) => session.history.at(-1)!
-export const touchCount = (session: Session) => session.history.length - 1
+export const touchCount = (session: Session) => session.touches.length
 export const won = (session: Session) => isWon(session.level, current(session))
 export const stuck = (session: Session) => isStuck(session.level, current(session), session.capacity)
 
 export const play = (session: Session, cell: number): { session: Session; result: TouchResult } | null => {
   const result = touch(session.level, current(session), session.capacity, cell)
   if (!result) return null
-  return { session: { ...session, history: [...session.history, result.state] }, result }
+  return { session: { ...session, touches: [...session.touches, cell], history: [...session.history, result.state] }, result }
 }
 
-export const undo = (session: Session): Session =>
-  session.history.length > 1 ? { ...session, history: session.history.slice(0, -1) } : session
+export const undo = (session: Session): Session => {
+  if (session.touches.length === 0) return session
+  const touches = session.touches.slice(0, -1)
+  const extendedAt = session.extendedAt === null ? null : Math.min(session.extendedAt, touches.length)
+  return { ...session, touches, extendedAt, history: session.history.slice(0, -1) }
+}
 
 export const extendBelt = (session: Session): Session =>
-  session.extended ? session : { ...session, extended: true, capacity: session.capacity + EXTRA_ROOM }
+  session.extendedAt === null ? { ...session, extendedAt: session.touches.length, capacity: session.capacity + EXTRA_ROOM } : session
 
 const winFrom = (session: Session, random: Random) => {
   if (session.history.length === 1) return session.level.proof

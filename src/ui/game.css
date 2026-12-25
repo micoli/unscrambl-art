@@ -457,6 +457,256 @@ input:focus-visible {
   animation: fall linear infinite;
 }
 
+.dialog {
+  z-index: 3;
+}
+
+.dialog .stars {
+  margin: 6px 0;
+}
+
+.dialog .stars svg {
+  width: 40px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.link {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #ead7fb;
+  border-radius: 14px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.waiting {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.waiting .bunny {
+  width: 110px;
+}
+
+.home {
+  height: 100%;
+  overflow-y: auto;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+}
+
+.home > * {
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.banner .bunny {
+  width: 84px;
+}
+
+.banner h1 {
+  font-size: 29px;
+}
+
+.warning {
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #fff;
+  font-weight: 500;
+  text-align: center;
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0 26px;
+}
+
+.page {
+  margin-top: 20px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.heading h2 {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.heading button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.75);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
+  margin-top: 4px;
+}
+
+.photos .cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 128px), 1fr));
+}
+
+.slot {
+  position: relative;
+  display: grid;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 7px 9px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--shade);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.card:active:not(:disabled) {
+  transform: translateY(3px) scale(0.98);
+}
+
+.card:disabled {
+  background: rgb(255 255 255 / 0.55);
+  cursor: default;
+}
+
+.sticker {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #f6ecfb;
+  overflow: hidden;
+}
+
+.sticker canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  filter: saturate(0.35) opacity(0.6);
+}
+
+.photos .sticker canvas,
+.card.won .sticker canvas {
+  filter: none;
+}
+
+.sticker .icon {
+  width: 34px;
+  color: #b99bd6;
+}
+
+.card.add {
+  background: #d9437f;
+  color: #fff;
+}
+
+.card.add .sticker {
+  flex: 1;
+  background: none;
+}
+
+.card.add .icon {
+  width: 46px;
+  color: #fff;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.started {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #ffd98a;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.stars {
+  display: inline-flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.stars svg {
+  width: 17px;
+  fill: #ecdff3;
+}
+
+.stars .won {
+  fill: #ffc13d;
+}
+
+.sorting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.sorting .remove {
+  background: #d9437f;
+}
+
 @media (max-width: 500px), (max-height: 500px) {
   header {
     padding: 12px 0 0 24px;
@@ -471,7 +721,7 @@ input:focus-visible {
     border-radius: 18px;
   }
 
-  h1 {
+  .names h1 {
     font-size: 16px;
   }
 
@@ -501,7 +751,8 @@ input:focus-visible {
     border-radius: 17px;
   }
 
-  .icon {
+  .bubble .icon,
+  .round .icon {
     width: 22px;
   }
 }

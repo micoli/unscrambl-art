@@ -8,40 +8,57 @@ import { PhotoEditor } from './PhotoEditor.tsx'
 import { PhotoSource } from './PhotoSource.tsx'
 
 interface Props {
-  onPlay: (level: Level, wishes: Wishes) => void
+  /** Adds the level to the photos of the player and returns its id. */
+  onKeep: (level: Level, wishes: Wishes) => string
+  onPlay: (id: string) => void
   onClose: () => void
 }
 
-interface Loaded {
+interface Batch {
   id: number
-  photo: ImageBitmap
+  photos: readonly ImageBitmap[]
+  at: number
 }
 
-export const PhotoImport = ({ onPlay, onClose }: Props) => {
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
+const readable = async (files: readonly File[]) => {
+  const loaded = await Promise.allSettled(files.map(loadPhoto))
+  return loaded.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
+}
+
+export const PhotoImport = ({ onKeep, onPlay, onClose }: Props) => {
+  const [batch, setBatch] = useState<Batch | null>(null)
   const [failed, setFailed] = useState(false)
 
-  const pick = async (file: File) => {
-    try {
-      const photo = await loadPhoto(file)
-      setLoaded({ id: Date.now(), photo })
-      setFailed(false)
-    } catch {
-      setLoaded(null)
-      setFailed(true)
-    }
+  const pick = async (files: readonly File[]) => {
+    const photos = await readable(files)
+    setBatch(photos.length > 0 ? { id: Date.now(), photos, at: 0 } : null)
+    setFailed(photos.length === 0)
   }
 
+  const keep = (level: Level, wishes: Wishes) => {
+    const id = onKeep(level, wishes)
+    if (!batch || batch.photos.length === 1) return onPlay(id)
+    if (batch.at === batch.photos.length - 1) return onClose()
+    setBatch({ ...batch, at: batch.at + 1 })
+  }
+
+  const several = batch && batch.photos.length > 1
   return (
-    <section className="import" role="dialog" aria-label={texts.importTitle}>
+    <section className="import">
       <div className="title">
-        <h2>{texts.importTitle}</h2>
+        <h2>{several ? texts.photoOf(batch.at + 1, batch.photos.length) : texts.importTitle}</h2>
         <button className="round" aria-label={texts.close} onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
-      {loaded ? (
-        <PhotoEditor key={loaded.id} photo={loaded.photo} onPick={pick} onPlay={onPlay} />
+      {batch ? (
+        <PhotoEditor
+          key={`${batch.id}-${batch.at}`}
+          photo={batch.photos[batch.at]!}
+          action={several ? texts.addToMine : texts.play}
+          onPick={pick}
+          onKeep={keep}
+        />
       ) : (
         <PhotoSource failed={failed} onPick={pick} />
       )}

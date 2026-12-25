@@ -4,7 +4,7 @@ import { PhotoButton } from './PhotoButton.tsx'
 
 interface Props {
   failed: boolean
-  onPick: (file: File) => void
+  onPick: (files: File[]) => void
 }
 
 export const PhotoSource = ({ failed, onPick }: Props) => (
