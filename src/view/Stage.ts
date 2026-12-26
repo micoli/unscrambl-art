@@ -1,13 +1,14 @@
 import { EMPTY, type GameState, isLiftable, type TouchResult } from '../rules/game.ts'
 import type { Picture } from '../rules/level.ts'
+import { BoardLayer } from './BoardLayer.ts'
 import { Camera } from './camera.ts'
 import { type GemArt, gemArt } from './gemArt.ts'
 import { type Box, centre, type Point } from './geometry.ts'
 import { listenToGestures } from './gestures.ts'
 import { type Layout, layOut } from './layout.ts'
-import { paintBacking, paintBelt, paintCard, paintHint, paintHollow, paintLoad, paintSparkle, paintTapes } from './paint.ts'
+import { paintChevrons, paintHint, paintSparkle, paintTapes } from './paint.ts'
+import { SceneryLayer } from './SceneryLayer.ts'
 import type { Sprite } from './Sprite.ts'
-import { paintSymbol } from './symbols.ts'
 import { Track } from './track.ts'
 
 const LAP = 4000
@@ -39,6 +40,9 @@ export class Stage {
   private readonly resizing: ResizeObserver
   private readonly stopGestures: () => void
   private readonly art: GemArt[]
+  private readonly board: BoardLayer
+  private readonly scenery = new SceneryLayer()
+  private density = 1
   private layout: Layout
   private track: Track
   private state: GameState = { gems: [], belt: [] }
@@ -54,10 +58,11 @@ export class Stage {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly picture: Picture,
-    private readonly symbols: boolean,
+    symbols: boolean,
   ) {
     this.context = canvas.getContext('2d')!
     this.art = gemArt(picture.palette, symbols)
+    this.board = new BoardLayer(picture, this.art, symbols, this.camera)
     this.layout = layOut(1, 1, picture)
     this.track = new Track(this.layout.belt, this.layout.band)
     this.resizing = new ResizeObserver(() => this.resize())
@@ -75,6 +80,7 @@ export class Stage {
     cancelAnimationFrame(this.frame)
     this.resizing.disconnect()
     this.stopGestures()
+    this.scenery.dispose()
   }
 
   /** Shows a position at once, without any animation. */
@@ -89,10 +95,12 @@ export class Stage {
     const onBelt = state.belt.map((colour, slot): Sprite => ({ colour, cell: null, slot, flight: null }))
     for (const sprite of onBelt) this.slots[sprite.slot!] = sprite
     this.sprites = [...onBoard, ...onBelt]
+    this.board.show(state.gems)
   }
 
   animate({ state, lifted, placed }: TouchResult) {
-    const now = performance.now()
+    // The time of the frame on screen, so that travels start exactly where the gems are seen.
+    const now = this.lastTime
     this.hinted = []
     this.busy = true
     this.releaseAll(now)
@@ -103,6 +111,7 @@ export class Stage {
       const start = now + (this.calm ? 0 : index * STAGGER)
       sprite.flight = { from: this.position(sprite, now), start, duration: FLIGHT }
       sprite.cell = null
+      this.board.place(cell, EMPTY)
       sprite.slot = this.freeSlot(start + FLIGHT)
       this.slots[sprite.slot] = sprite
     })
@@ -184,12 +193,17 @@ export class Stage {
   private resize() {
     const { clientWidth, clientHeight } = this.canvas
     const density = Math.min(3, devicePixelRatio)
+    this.density = density
     this.canvas.width = clientWidth * density
     this.canvas.height = clientHeight * density
     this.context.setTransform(density, 0, 0, density, 0, 0)
     this.layout = layOut(clientWidth, clientHeight, this.picture)
     this.track = new Track(this.layout.belt, this.layout.band)
     this.camera.pan(0, 0, this.layout.window)
+    this.board.resize(this.layout, density)
+    this.scenery.resize(this.canvas, density)
+    // Resizing wipes the canvas after the frame was drawn: without this it would flash.
+    this.paint(this.lastTime)
   }
 
   /** Advances the travels, and reports the moment the last one ends. */
@@ -200,6 +214,7 @@ export class Stage {
       if (sprite.flight && time >= sprite.flight.start + sprite.flight.duration) {
         sprite.flight = null
         if (sprite.slot === null) {
+          this.board.place(sprite.cell!, sprite.colour)
           this.sparkles.push({ cell: sprite.cell!, start: time })
           landed = true
         }
@@ -218,16 +233,21 @@ export class Stage {
     return this.calm || this.slotDistance(slot, time) < this.slotDistance(slot, this.lastTime)
   }
 
-  private draw = () => {
+  /** Runs on the time of the frame: the clock read here would vary with the load, and the belt would jerk. */
+  private draw = (time: number) => {
     this.frame = requestAnimationFrame(this.draw)
-    const time = performance.now()
     this.advance(time)
     this.lastTime = time
+    this.paint(time)
+  }
 
-    const { context } = this
-    const { window, belt, band } = this.layout
-    context.clearRect(0, 0, this.canvas.clientWidth, this.canvas.clientHeight)
-    paintCard(context, window)
+  private paint(time: number) {
+    const { context, canvas, density } = this
+    const { window } = this.layout
+    const load = this.state.belt.length
+    this.scenery.refresh(this.layout, this.track, { load, capacity: this.capacity, tense: load >= this.capacity * TENSE_SHARE })
+    context.clearRect(0, 0, canvas.width / density, canvas.height / density)
+    context.drawImage(this.scenery.canvas, 0, 0, canvas.width / density, canvas.height / density)
     context.save()
     context.beginPath()
     context.roundRect(window.x, window.y, window.width, window.height, 8)
@@ -235,29 +255,18 @@ export class Stage {
     this.drawBoard(time)
     context.restore()
     paintTapes(context, window)
-
-    const tense = this.state.belt.length >= this.capacity * TENSE_SHARE
-    paintBelt(context, this.track, this.calm ? 0 : (time / LAP) * this.track.length, tense)
-    paintLoad(context, belt, band, this.state.belt.length, this.capacity, tense)
+    paintChevrons(context, this.track, this.calm ? 0 : (time / LAP) * this.track.length)
     this.drawTravellers(time)
   }
 
   private drawBoard(time: number) {
-    const { context, picture } = this
-    const vacant = new Set(picture.backings.keys())
-    const resting = this.sprites.filter((sprite) => sprite.slot === null && !sprite.flight)
-    for (const sprite of resting) vacant.delete(sprite.cell!)
-
-    picture.backings.forEach((colour, cell) => paintBacking(context, picture.palette[colour]!, this.cellBox(cell)))
-    for (const cell of vacant) this.drawVacant(cell)
-    for (const { colour, cell } of resting) {
-      const box = this.cellBox(cell!)
-      if (colour === picture.backings[cell!]) {
-        context.drawImage(this.art[colour]!.home, box.x, box.y, box.width + 0.5, box.height + 0.5)
-        continue
-      }
-      this.drawLoose(colour, cell!, box)
-    }
+    const { context, density, board } = this
+    const { window } = this.layout
+    board.refresh()
+    // On whole pixels, or the copy would be blurred.
+    const left = Math.round(window.x * density) / density
+    const top = Math.round(window.y * density) / density
+    context.drawImage(board.canvas, left, top, board.canvas.width / density, board.canvas.height / density)
     for (const { cell, start } of this.sparkles) {
       const box = this.cellBox(cell)
       paintSparkle(context, centre(box), box.width, (time - start) / SPARKLE)
@@ -270,25 +279,6 @@ export class Stage {
       this.cellBox(touched),
       time,
     )
-  }
-
-  private drawVacant(cell: number) {
-    const box = this.cellBox(cell)
-    if (!this.symbols) return paintHollow(this.context, box)
-    const { x, y } = centre(box)
-    paintSymbol(this.context, this.picture.backings[cell]!, this.picture.palette, x, y, box.width * 0.5)
-  }
-
-  private drawLoose(colour: number, cell: number, box: Box) {
-    const { context } = this
-    if (!this.symbols) {
-      const inset = box.width * 0.09
-      return context.drawImage(this.art[colour]!.loose, box.x + inset, box.y + inset, box.width - 2 * inset, box.height - 2 * inset)
-    }
-    // The gem leaves a corner free, where the backing shows its own symbol.
-    context.drawImage(this.art[colour]!.loose, box.x + box.width * 0.02, box.y + box.width * 0.02, box.width * 0.74, box.height * 0.74)
-    const corner = box.width * 0.82
-    paintSymbol(context, this.picture.backings[cell]!, this.picture.palette, box.x + corner, box.y + corner, box.width * 0.3)
   }
 
   private drawTravellers(time: number) {

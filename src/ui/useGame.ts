@@ -1,9 +1,9 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { feel } from '../feel/feel.ts'
 import { texts } from '../i18n/texts.ts'
+import { hintApart, rewindApart } from '../levels/askApart.ts'
 import { homeCount } from '../rules/game.ts'
-import { seededRandom } from '../rules/random.ts'
-import { current, extendBelt, hint, play, rewind, type Session, startSession, stuck, touchCount, undo, won } from '../rules/session.ts'
+import { current, extendBelt, play, type Session, startSession, stuck, touchCount, undo, won } from '../rules/session.ts'
 import { currentSettings } from '../settings/storage.ts'
 import { type GameEvent, watchGame } from '../telemetry/watchGame.ts'
 import { Stage } from '../view/Stage.ts'
@@ -20,10 +20,28 @@ export const useGame = (
   const [watch] = useState(() => watchGame(start, onEvent))
   const [settled, setSettled] = useState(true)
   const [notice, setNotice] = useState<string | null>(null)
+  const [thinking, setThinking] = useState(false)
+  const asking = useRef<AbortController | null>(null)
   const latest = useRef(session)
   const stage = useRef<Stage | null>(null)
 
+  const forget = () => {
+    asking.current?.abort()
+    setThinking(false)
+  }
+
+  /** Any move made meanwhile drops the answer. */
+  const ask = <Answer>(question: (session: Session, signal: AbortSignal) => Promise<Answer>, answered: (answer: Answer) => void) => {
+    asking.current?.abort()
+    asking.current = new AbortController()
+    setThinking(true)
+    question(latest.current, asking.current.signal)
+      .finally(() => setThinking(false))
+      .then(answered)
+  }
+
   const keep = (next: Session) => {
+    forget()
     latest.current = next
     setSession(next)
     setNotice(null)
@@ -55,11 +73,14 @@ export const useGame = (
       feel.lift()
       view.animate(played.result)
     }
-    return () => view.dispose()
+    feel.prepare()
+    return () => {
+      asking.current?.abort()
+      view.dispose()
+    }
   }, [])
 
-  const showHint = () => {
-    const cell = hint(latest.current, seededRandom(Date.now()))
+  const showHint = (cell: number | null) => {
     const played = cell === null ? null : play(latest.current, cell)
     if (!played) return setNotice(texts.noHint)
     stage.current?.hint(played.result.lifted)
@@ -73,6 +94,7 @@ export const useGame = (
     extended: session.extendedAt !== null,
     won: settled && won(session),
     stuck: settled && stuck(session),
+    thinking,
     playing: !won(session),
     notice: notice ?? (touchCount(session) < HELP_TOUCHES ? texts.help : null),
     undo: () => jumpTo(undo(latest.current)),
@@ -80,8 +102,8 @@ export const useGame = (
       watch.restarted()
       jumpTo(startSession(latest.current.level))
     },
-    rewind: () => jumpTo(rewind(latest.current, seededRandom(Date.now()))),
+    rewind: () => ask(rewindApart, jumpTo),
     extend: () => jumpTo(extendBelt(latest.current)),
-    hint: showHint,
+    hint: () => ask(hintApart, showHint),
   }
 }

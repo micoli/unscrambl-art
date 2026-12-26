@@ -1,5 +1,5 @@
 import { currentSettings } from '../settings/storage.ts'
-import { note, pitchOf } from './sounds.ts'
+import { note, openAudio, pitchOf } from './sounds.ts'
 
 const HIGHEST_STEP = 12
 const LEAST_PAUSE = 55
@@ -13,6 +13,9 @@ const vibrate = (pattern: number | number[]) => {
 
 /** What the player hears and feels, unless turned off. */
 export const feel = {
+  prepare: () => {
+    if (currentSettings().sounds) openAudio()
+  },
   lift: () => {
     step = 0
     vibrate(12)

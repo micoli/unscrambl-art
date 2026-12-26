@@ -7,9 +7,12 @@ export const pitchOf = (step: number) => LOWEST * 2 ** ((SCALE[step % SCALE.leng
 
 let context: AudioContext | null = null
 
+/** Opening the audio device is slow: done ahead, it does not freeze the first touch. */
+export const openAudio = () => (context ??= new AudioContext())
+
 // Browsers only let a page make sound from a touch of the player, so the context starts with the first note.
 const ready = () => {
-  context ??= new AudioContext()
+  const context = openAudio()
   if (context.state !== 'running') context.resume().catch(() => {})
   return context
 }

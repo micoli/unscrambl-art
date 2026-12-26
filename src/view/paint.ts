@@ -1,4 +1,3 @@
-import { lighter } from './colour.ts'
 import type { Box, Point } from './geometry.ts'
 import type { Track } from './track.ts'
 
@@ -37,11 +36,6 @@ export const paintTapes = (context: Context, board: Box) => {
   tape(context, { x: board.x + board.width - 16, y: board.y - 4 }, 0.45, '#b9e6d3')
 }
 
-export const paintBacking = (context: Context, colour: string, box: Box) => {
-  context.fillStyle = lighter(colour, 0.22)
-  context.fillRect(box.x, box.y, box.width + 0.5, box.height + 0.5)
-}
-
 export const paintHollow = (context: Context, box: Box) => {
   context.fillStyle = 'rgba(91, 42, 94, 0.2)'
   context.beginPath()
@@ -61,19 +55,23 @@ const strokeLoop = (context: Context, track: Track, width: number, colour: strin
   context.stroke()
 }
 
-export const paintBelt = (context: Context, track: Track, travelled: number, tense: boolean) => {
+export const paintBelt = (context: Context, track: Track, tense: boolean) => {
   context.save()
   context.translate(0, 5)
   strokeLoop(context, track, track.band + 8, 'rgba(196, 120, 170, 0.3)')
   context.restore()
   strokeLoop(context, track, track.band + 8, '#ffffff')
   strokeLoop(context, track, track.band, tense ? '#ff9d9d' : '#d9c2f5')
+}
+
+export const paintChevrons = (context: Context, track: Track, travelled: number) => {
   context.strokeStyle = 'rgba(255, 255, 255, 0.75)'
   context.lineWidth = 2.5
   context.lineCap = 'round'
   context.lineJoin = 'round'
   const reach = track.band * 0.17
   const count = Math.round(track.length / 40)
+  context.beginPath()
   for (let index = 0; index < count; index++) {
     const distance = travelled + (index * track.length) / count
     const at = track.at(distance)
@@ -81,13 +79,12 @@ export const paintBelt = (context: Context, track: Track, travelled: number, ten
     context.save()
     context.translate(at.x, at.y)
     context.rotate(Math.atan2(ahead.y - at.y, ahead.x - at.x))
-    context.beginPath()
     context.moveTo(-reach / 2, -reach)
     context.lineTo(reach / 2, 0)
     context.lineTo(-reach / 2, reach)
-    context.stroke()
     context.restore()
   }
+  context.stroke()
 }
 
 export const paintLoad = (context: Context, belt: Box, band: number, load: number, capacity: number, tense: boolean) => {

@@ -62,7 +62,9 @@ export const touch = (picture: Picture, state: GameState, { capacity, handful }:
   for (let at = gems.length - 1; at >= 0; at--) {
     if (gems[at] !== EMPTY) continue
     const colour = picture.backings[at]!
-    vacant.set(colour, [...(vacant.get(colour) ?? []), at])
+    const cells = vacant.get(colour)
+    if (cells) cells.push(at)
+    else vacant.set(colour, [at])
   }
 
   const placed: Placement[] = []

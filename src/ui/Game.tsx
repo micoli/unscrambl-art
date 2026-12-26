@@ -45,7 +45,7 @@ export const Game = ({ level, title, start, warning, starsOf, onChange, onHome, 
       <canvas ref={canvas} />
       <nav>
         <ToolButton icon="undo" label={texts.undo} disabled={!started || !game.playing} onClick={game.undo} />
-        <ToolButton icon="hint" label={texts.hint} disabled={game.stuck || !game.playing} onClick={game.hint} />
+        <ToolButton icon="hint" label={texts.hint} disabled={game.stuck || game.thinking || !game.playing} onClick={game.hint} />
         <ToolButton
           icon="extend"
           label={texts.extend}
@@ -57,7 +57,9 @@ export const Game = ({ level, title, start, warning, starsOf, onChange, onHome, 
       </nav>
       {game.stuck && (
         <Dialog mood="worried" title={texts.stuckTitle} text={texts.stuckText}>
-          <button onClick={game.rewind}>{texts.rewind}</button>
+          <button disabled={game.thinking} onClick={game.rewind}>
+            {texts.rewind}
+          </button>
           {!game.extended && (
             <button className="quiet" onClick={game.extend}>
               {texts.extendLong}

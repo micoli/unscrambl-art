@@ -7,7 +7,7 @@ export class Camera {
   scale = 1
   private offset: Point = { x: 0, y: 0 }
 
-  toScreen(point: Point, window: Box): Point {
+  toScreen(point: Point, window: Point): Point {
     return { x: window.x + (point.x - this.offset.x) * this.scale, y: window.y + (point.y - this.offset.y) * this.scale }
   }
 
