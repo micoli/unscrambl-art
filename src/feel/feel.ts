@@ -28,6 +28,10 @@ export const feel = {
     lastLanding = now
     if (currentSettings().sounds) note(pitchOf(Math.min(step++, HIGHEST_STEP)), { lasts: 0.28, loud: 0.55 })
   },
+  refuse: () => {
+    vibrate([25, 35, 25])
+    if (currentSettings().sounds) note(pitchOf(0) / 2, { lasts: 0.2, loud: 0.6, glide: 0.8 })
+  },
   stuck: () => {
     vibrate([40, 60, 40])
     if (!currentSettings().sounds) return

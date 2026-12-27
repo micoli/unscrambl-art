@@ -2,6 +2,3 @@ node_modules/
 dist/
 .vitest/
 .DS_Store
-
-# Source sheets stay local: only the pictures cut from them are published.
-pictures/sheets/

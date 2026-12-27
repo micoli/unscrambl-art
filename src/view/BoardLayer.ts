@@ -1,6 +1,7 @@
 import { EMPTY } from '../rules/game.ts'
 import type { Picture } from '../rules/level.ts'
 import type { Camera } from './camera.ts'
+import { cellPixels } from './cellPixels.ts'
 import { lighter } from './colour.ts'
 import type { GemArt } from './gemArt.ts'
 import { type Box, centre, type Point } from './geometry.ts'
@@ -89,15 +90,7 @@ export class BoardLayer {
     paintSymbol(context, backing, this.picture.palette, box.x + corner, box.y + corner, box.width * 0.3)
   }
 
-  /** Edges fall on whole pixels, so that a cell can be painted again without a trace on its neighbours. */
   private box(cell: number): Box {
-    const { size, density } = this
-    const column = cell % this.picture.width
-    const row = Math.floor(cell / this.picture.width)
-    const from = this.camera.toScreen({ x: column * size, y: row * size }, ORIGIN)
-    const to = this.camera.toScreen({ x: (column + 1) * size, y: (row + 1) * size }, ORIGIN)
-    const x = Math.round(from.x * density)
-    const y = Math.round(from.y * density)
-    return { x, y, width: Math.round(to.x * density) - x, height: Math.round(to.y * density) - y }
+    return cellPixels(this.camera, cell, this.picture.width, this.size, this.density)
   }
 }

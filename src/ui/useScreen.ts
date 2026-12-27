@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import type { Way } from '../library/mode.ts'
 
-export type Screen = { name: 'home' } | { name: 'import' } | { name: 'play'; id: string }
+export type Screen = { name: 'home' } | { name: 'import' } | { name: 'play'; id: string; way: Way }
 
 const HOME: Screen = { name: 'home' }
 

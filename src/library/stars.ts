@@ -8,3 +8,11 @@ export const starsFor = (touches: number, proof: number, extended: boolean): Sta
   if (touches <= Math.ceil(proof * THREE_STARS) && !extended) return 3
   return touches <= Math.ceil(proof * TWO_STARS) ? 2 : 1
 }
+
+const TWO_STARS_SLIPS = 2
+
+/** Counts the hints and the mistakes of a mystery colouring. */
+export const starsForMystery = (slips: number): Stars => {
+  if (slips === 0) return 3
+  return slips <= TWO_STARS_SLIPS ? 2 : 1
+}

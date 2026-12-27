@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { PhotoLevel } from '../library/library.ts'
-import { ALBUM } from '../pictures/album.ts'
+import { DIFFICULTIES, WISHES } from '../photo/difficulty.ts'
+import { ALBUMS } from '../pictures/album.ts'
+import { fill, startColouring } from '../rules/colouring.ts'
 import type { Level } from '../rules/level.ts'
 import { play, type Session, startSession, undo } from '../rules/session.ts'
 import { describeLevel } from './describeLevel.ts'
-import { type GameEvent, watchGame } from './watchGame.ts'
+import { type GameEvent, watchColouring, watchGame } from './watchGame.ts'
 
 const level: Level = {
   width: 4,
@@ -61,12 +63,40 @@ describe('watchGame', () => {
   })
 })
 
+describe('watchColouring', () => {
+  it('reports a start and a win once each, and a restart as a new game', () => {
+    const events: GameEvent[] = []
+    const start = startColouring('guided', level)
+    const watch = watchColouring(start, (event) => events.push(event))
+    const half = fill(start, 0, 0)!.colouring
+    watch.changed(half)
+    watch.changed(fill(half, 1, 1)!.colouring)
+    expect(events).toEqual(['started', 'won'])
+    watch.restarted()
+    watch.changed(half)
+    expect(events).toEqual(['started', 'won', 'started'])
+  })
+
+  it('does not start a resumed colouring again', () => {
+    const events: GameEvent[] = []
+    const half = fill(startColouring('guided', level), 0, 0)!.colouring
+    watchColouring(half, (event) => events.push(event)).changed(fill(half, 1, 1)!.colouring)
+    expect(events).toEqual(['won'])
+  })
+})
+
 describe('describeLevel', () => {
   it('tells the pictures of the game from those of a player', () => {
-    const album = ALBUM[0]!
+    const album = ALBUMS.classic[0]!
     const photo: PhotoLevel = { id: 'photo-abc-1', origin: 'photo', number: 1, picture: level, wishes: { capacity: 25 } }
-    expect(describeLevel(album)).toMatchObject({ origin: 'album', level: album.id })
+    expect(describeLevel(album)).toMatchObject({ origin: 'album', level: album.id, format: 'classic' })
+    expect(describeLevel(ALBUMS.large[0]!)).toMatchObject({ level: album.id, format: 'large', capacity: 60 })
     expect(describeLevel(photo)).toEqual({ origin: 'photo', level: 'photo/cheeky', difficulty: 'cheeky', capacity: 25 })
     expect(describeLevel({ ...photo, origin: 'gift' })).toMatchObject({ origin: 'gift' })
+  })
+
+  it.each(DIFFICULTIES)('recognises a photo made with the difficulty %s', (difficulty) => {
+    const photo: PhotoLevel = { id: 'photo-abc-1', origin: 'photo', number: 1, picture: level, wishes: WISHES[difficulty] }
+    expect(describeLevel(photo)).toMatchObject({ difficulty })
   })
 })

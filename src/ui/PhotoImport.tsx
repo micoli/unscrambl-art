@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { texts } from '../i18n/texts.ts'
 import { loadPhoto } from '../photo/loadPhoto.ts'
-import type { Level } from '../rules/level.ts'
+import type { Level, Picture } from '../rules/level.ts'
 import type { Wishes } from '../rules/makeLevel.ts'
 import { Icon } from './Icon.tsx'
 import { PhotoEditor } from './PhotoEditor.tsx'
@@ -9,7 +9,7 @@ import { PhotoSource } from './PhotoSource.tsx'
 
 interface Props {
   /** Adds the level to the photos of the player and returns its id. */
-  onKeep: (level: Level, wishes: Wishes) => string
+  onKeep: (picture: Picture, wishes: Wishes, level: Level | null) => string
   onPlay: (id: string) => void
   onClose: () => void
 }
@@ -35,8 +35,8 @@ export const PhotoImport = ({ onKeep, onPlay, onClose }: Props) => {
     setFailed(photos.length === 0)
   }
 
-  const keep = (level: Level, wishes: Wishes) => {
-    const id = onKeep(level, wishes)
+  const keep = (picture: Picture, wishes: Wishes, level: Level | null) => {
+    const id = onKeep(picture, wishes, level)
     if (!batch || batch.photos.length === 1) return onPlay(id)
     if (batch.at === batch.photos.length - 1) return onClose()
     setBatch({ ...batch, at: batch.at + 1 })
