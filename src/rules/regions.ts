@@ -14,8 +14,13 @@ const AROUND = [
   [1, 1],
 ] as const
 
-/** The cells reached from a start through neighbours that all pass the test, nearest first. */
-export const spread = ({ width, height }: Grid, start: number, belongs: (cell: number) => boolean): number[] => {
+/** The cells reached from a start through neighbours that all pass the test, nearest first, up to a limit. */
+export const spread = (
+  { width, height }: Grid,
+  start: number,
+  belongs: (cell: number) => boolean,
+  limit = Number.POSITIVE_INFINITY,
+): number[] => {
   const reached = [start]
   const seen = new Uint8Array(width * height)
   seen[start] = 1
@@ -24,7 +29,7 @@ export const spread = ({ width, height }: Grid, start: number, belongs: (cell: n
     seen[cell] = 1
     reached.push(cell)
   }
-  for (let index = 0; index < reached.length; index++) {
+  for (let index = 0; index < reached.length && reached.length < limit; index++) {
     const cell = reached[index]!
     const column = cell % width
     const row = Math.floor(cell / width)
@@ -32,7 +37,7 @@ export const spread = ({ width, height }: Grid, start: number, belongs: (cell: n
       if (column + x >= 0 && column + x < width && row + y >= 0 && row + y < height) visit(cell + y * width + x)
     }
   }
-  return reached
+  return reached.length > limit ? reached.slice(0, limit) : reached
 }
 
 /** Splits the cells of a grid into connected regions of one colour, leaving out negative colours. */

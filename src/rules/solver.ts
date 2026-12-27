@@ -1,21 +1,52 @@
-import { type Belt, EMPTY, type GameState, homeCount, isHome, isStuck, isWon, type TouchResult, touch } from './game.ts'
+import { type Belt, EMPTY, type GameState, homeCount, isHome, isWon, touch } from './game.ts'
 import type { Picture } from './level.ts'
 import type { Random } from './random.ts'
-import { regions } from './regions.ts'
+import { regions, spread } from './regions.ts'
 
 interface Candidate {
   cell: number
-  result: TouchResult
+  home: number
+  belt: number
 }
 
+const countColours = (picture: Picture, colours: readonly number[]) => {
+  const counts = picture.palette.map(() => 0)
+  for (const colour of colours) counts[colour]!++
+  return counts
+}
+
+/** Foresees what each touch leads to by counting colours, since playing them all on the grid is far slower. */
 const candidates = (picture: Picture, state: GameState, belt: Belt, random: Random): Candidate[] => {
+  const room = Math.min(belt.handful, belt.capacity - state.belt.length)
+  if (room <= 0) return []
+
+  const { backings } = picture
   const liftable = state.gems.map((gem, cell) => (isHome(picture, state.gems, cell) ? EMPTY : gem))
+  const home = homeCount(picture, state.gems)
+  const carried = countColours(picture, state.belt)
+  const vacant = countColours(
+    picture,
+    backings.filter((_, cell) => state.gems[cell] === EMPTY),
+  )
+
+  const foresee = (cell: number, lifted: readonly number[]): Candidate => {
+    const loaded = [...carried]
+    const free = [...vacant]
+    for (const from of lifted) {
+      loaded[state.gems[from]!]!++
+      free[backings[from]!]!++
+    }
+    const placed = loaded.reduce((sum, count, colour) => sum + Math.min(count, free[colour]!), 0)
+    return { cell, home: home + placed, belt: state.belt.length + lifted.length - placed }
+  }
+
   return regions(picture, liftable).flatMap((group) => {
-    const room = Math.min(belt.handful, belt.capacity - state.belt.length)
     const starts = group.length <= room ? [group[0]!] : [group[0]!, group.at(-1)!, group[Math.floor(random() * group.length)]!]
     return [...new Set(starts)].flatMap((cell) => {
-      const result = touch(picture, state, belt, cell)
-      return result && !isStuck(picture, result.state, belt.capacity) ? [{ cell, result }] : []
+      const nearest = cell === group[0] ? group : spread(picture, cell, (other) => liftable[other] === liftable[cell], room)
+      const candidate = foresee(cell, nearest.slice(0, room))
+      const stuck = candidate.belt >= belt.capacity && candidate.home < backings.length
+      return stuck ? [] : [candidate]
     })
   })
 }
@@ -28,15 +59,14 @@ const attempt = (picture: Picture, start: GameState, belt: Belt, random: Random,
     let best: Candidate | null = null
     let bestScore = Number.NEGATIVE_INFINITY
     for (const candidate of candidates(picture, state, belt, random)) {
-      const next = candidate.result.state
-      const score = homeCount(picture, next.gems) - next.belt.length * caution + random() * noise
+      const score = candidate.home - candidate.belt * caution + random() * noise
       if (score <= bestScore) continue
       best = candidate
       bestScore = score
     }
     if (!best) return null
     touches.push(best.cell)
-    state = best.result.state
+    state = touch(picture, state, belt, best.cell)!.state
   }
   return touches
 }
