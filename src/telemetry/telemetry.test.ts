@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PhotoLevel } from '../library/library.ts'
+import { DIFFICULTIES, WISHES } from '../photo/difficulty.ts'
 import { ALBUM } from '../pictures/album.ts'
 import type { Level } from '../rules/level.ts'
 import { play, type Session, startSession, undo } from '../rules/session.ts'
@@ -68,5 +69,10 @@ describe('describeLevel', () => {
     expect(describeLevel(album)).toMatchObject({ origin: 'album', level: album.id })
     expect(describeLevel(photo)).toEqual({ origin: 'photo', level: 'photo/cheeky', difficulty: 'cheeky', capacity: 25 })
     expect(describeLevel({ ...photo, origin: 'gift' })).toMatchObject({ origin: 'gift' })
+  })
+
+  it.each(DIFFICULTIES)('recognises a photo made with the difficulty %s', (difficulty) => {
+    const photo: PhotoLevel = { id: 'photo-abc-1', origin: 'photo', number: 1, picture: level, wishes: WISHES[difficulty] }
+    expect(describeLevel(photo)).toMatchObject({ difficulty })
   })
 })

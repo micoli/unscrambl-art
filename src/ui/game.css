@@ -338,6 +338,7 @@ nav {
 }
 
 .settings {
+  container-type: inline-size;
   display: grid;
   align-content: start;
   gap: 11px;
@@ -399,6 +400,16 @@ nav {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+
+@container (max-width: 350px) {
+  .difficulties {
+    flex-wrap: wrap;
+  }
+
+  .difficulties button {
+    flex-basis: 30%;
+  }
 }
 
 .difficulties [aria-checked="true"] {

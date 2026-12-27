@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { texts } from '../i18n/texts.ts'
 import { centredCrop } from '../photo/crop.ts'
-import { type Difficulty, WISHES } from '../photo/difficulty.ts'
+import { type Difficulty, IMPOSED_SIZES, WISHES } from '../photo/difficulty.ts'
 import { readPixels } from '../photo/readPixels.ts'
 import { toPicture } from '../photo/toPicture.ts'
 import type { Level } from '../rules/level.ts'
@@ -23,10 +23,12 @@ interface Props {
 
 export const PhotoEditor = ({ photo, action, onPick, onKeep }: Props) => {
   const [crop, setCrop] = useState(() => centredCrop(photo))
-  const [size, setSize] = useState(22)
+  const [chosenSize, setChosenSize] = useState(22)
   const [colours, setColours] = useState(6)
   const [difficulty, setDifficulty] = useState<Difficulty>('gentle')
   const wishes = WISHES[difficulty]
+  const imposedSize = IMPOSED_SIZES[difficulty]
+  const size = imposedSize ?? chosenSize
 
   const settledCrop = useDeferredValue(crop)
   const settledSize = useDeferredValue(size)
@@ -48,7 +50,9 @@ export const PhotoEditor = ({ photo, action, onPick, onKeep }: Props) => {
         <div className="tuning">
           <PhotoThumb photo={photo} crop={crop} />
           <div>
-            <Slider label={texts.size} value={size} shown={`${size} × ${size}`} least={12} most={28} step={2} onChange={setSize} />
+            {imposedSize === undefined && (
+              <Slider label={texts.size} value={size} shown={`${size} × ${size}`} least={12} most={28} step={2} onChange={setChosenSize} />
+            )}
             <Slider label={texts.colours} value={colours} shown={`${colours}`} least={3} most={8} step={1} onChange={setColours} />
           </div>
         </div>

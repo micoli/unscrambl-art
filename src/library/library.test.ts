@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { IMPOSED_SIZES, WISHES as PHOTO_WISHES } from '../photo/difficulty.ts'
 import { ALBUM, pageOf } from '../pictures/album.ts'
 import { heart } from '../pictures/testing/heart.ts'
 import { makeLevel } from '../rules/makeLevel.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, play, type Session, startSession, undo } from '../rules/session.ts'
+import { blobs } from '../rules/testing/blobs.ts'
 import { addPhoto, currentGoal, EMPTY_LIBRARY, isOpen, nextLevel, recordWin, removePhoto, saveGame } from './library.ts'
 import { parseLibrary } from './parseLibrary.ts'
 import { toSavedGame, toSession } from './savedGame.ts'
@@ -90,6 +92,13 @@ describe('saved game', () => {
 describe('share code', () => {
   it('gives back every picture of the album', () => {
     for (const { picture, wishes } of ALBUM) expect(decodeGift(encodeGift({ picture, wishes }))).toEqual({ picture, wishes })
+  })
+
+  it('gives back a picture of the largest difficulty', () => {
+    const palette = Array.from({ length: 8 }, (_, index) => `#00000${index}`)
+    const picture = { ...blobs(IMPOSED_SIZES.expert!, 8, seededRandom(0)), palette }
+    const gift = { picture, wishes: PHOTO_WISHES.expert }
+    expect(decodeGift(encodeGift(gift))).toEqual(gift)
   })
 
   it.each(['', 'hello', '!!!', 'AQID', `${encodeGift({ picture: heart, wishes: WISHES })}AAAA`])('refuses %j', (text) => {
