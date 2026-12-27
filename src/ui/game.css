@@ -946,6 +946,7 @@ input:focus-visible {
 
 .heading button {
   min-height: 40px;
+  margin: 11px 0 9px;
   padding: 0 16px;
   border: 0;
   border-radius: 20px;
