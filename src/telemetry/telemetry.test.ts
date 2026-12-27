@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { PhotoLevel } from '../library/library.ts'
 import { DIFFICULTIES, WISHES } from '../photo/difficulty.ts'
 import { ALBUMS } from '../pictures/album.ts'
+import { fill, startColouring } from '../rules/colouring.ts'
 import type { Level } from '../rules/level.ts'
 import { play, type Session, startSession, undo } from '../rules/session.ts'
 import { describeLevel } from './describeLevel.ts'
-import { type GameEvent, watchGame } from './watchGame.ts'
+import { type GameEvent, watchColouring, watchGame } from './watchGame.ts'
 
 const level: Level = {
   width: 4,
@@ -59,6 +60,28 @@ describe('watchGame', () => {
     game.restarted()
     game.touched(touched(start, 0))
     expect(events).toEqual(['started', 'started'])
+  })
+})
+
+describe('watchColouring', () => {
+  it('reports a start and a win once each, and a restart as a new game', () => {
+    const events: GameEvent[] = []
+    const start = startColouring('guided', level)
+    const watch = watchColouring(start, (event) => events.push(event))
+    const half = fill(start, 0, 0)!.colouring
+    watch.changed(half)
+    watch.changed(fill(half, 1, 1)!.colouring)
+    expect(events).toEqual(['started', 'won'])
+    watch.restarted()
+    watch.changed(half)
+    expect(events).toEqual(['started', 'won', 'started'])
+  })
+
+  it('does not start a resumed colouring again', () => {
+    const events: GameEvent[] = []
+    const half = fill(startColouring('guided', level), 0, 0)!.colouring
+    watchColouring(half, (event) => events.push(event)).changed(fill(half, 1, 1)!.colouring)
+    expect(events).toEqual(['won'])
   })
 })
 

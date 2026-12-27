@@ -24,6 +24,15 @@ const ROOMY: Proportions = { margin: 14, gap: 34, thickness: 120, band: 34, long
 const COMPACT: Proportions = { margin: 10, gap: 20, thickness: 78, band: 21, longest: 280 }
 const COMPACT_BELOW = 500
 
+/** The board alone, when nothing turns around it. */
+export const layOutBoard = (width: number, height: number, grid: Grid): Pick<Layout, 'window' | 'board' | 'cell'> => {
+  const { margin } = Math.min(width, height) < COMPACT_BELOW ? COMPACT : ROOMY
+  const cell = Math.max(1, Math.min((width - 2 * margin) / grid.width, (height - 2 * margin) / grid.height, 44))
+  const size = { width: cell * grid.width, height: cell * grid.height }
+  const board = { x: (width - size.width) / 2, y: (height - size.height) / 2, ...size }
+  return { window: board, board, cell }
+}
+
 export const layOut = (width: number, height: number, grid: Grid): Layout => {
   const sideways = width > height * 1.3
   const { margin, gap, thickness, band, longest } = Math.min(width, height) < COMPACT_BELOW ? COMPACT : ROOMY

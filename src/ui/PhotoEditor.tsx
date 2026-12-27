@@ -1,10 +1,11 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { texts } from '../i18n/texts.ts'
+import { useChoice } from '../library/mode.ts'
 import { centredCrop } from '../photo/crop.ts'
 import { type Difficulty, IMPOSED_SIZES, WISHES } from '../photo/difficulty.ts'
 import { readPixels } from '../photo/readPixels.ts'
 import { toPicture } from '../photo/toPicture.ts'
-import type { Level } from '../rules/level.ts'
+import type { Level, Picture } from '../rules/level.ts'
 import type { Wishes } from '../rules/makeLevel.ts'
 import { CropFrame } from './CropFrame.tsx'
 import { DifficultyChoice } from './DifficultyChoice.tsx'
@@ -18,14 +19,15 @@ interface Props {
   photo: ImageBitmap
   action: string
   onPick: (files: File[]) => void
-  onKeep: (level: Level, wishes: Wishes) => void
+  onKeep: (picture: Picture, wishes: Wishes, level: Level | null) => void
 }
 
 export const PhotoEditor = ({ photo, action, onPick, onKeep }: Props) => {
+  const isSorting = useChoice().mode === 'sorting'
   const [crop, setCrop] = useState(() => centredCrop(photo))
   const [chosenSize, setChosenSize] = useState(22)
   const [colours, setColours] = useState(6)
-  const [difficulty, setDifficulty] = useState<Difficulty>('gentle')
+  const [difficulty, setDifficulty] = useState<Difficulty>(isSorting ? 'gentle' : 'normal')
   const wishes = WISHES[difficulty]
   const imposedSize = IMPOSED_SIZES[difficulty]
   const size = imposedSize ?? chosenSize
@@ -33,10 +35,11 @@ export const PhotoEditor = ({ photo, action, onPick, onKeep }: Props) => {
   const settledCrop = useDeferredValue(crop)
   const settledSize = useDeferredValue(size)
   const picture = useMemo(() => toPicture(readPixels(photo, settledCrop, settledSize), colours), [photo, settledCrop, settledSize, colours])
-  const level = usePhotoLevel(picture, wishes)
+  const level = usePhotoLevel(isSorting ? picture : null, wishes)
 
   const forecast = () => {
     if (!picture) return texts.photoPlain
+    if (!isSorting) return null
     return level ? texts.forecast(level.proof.length, level.capacity) : texts.preparing
   }
 
@@ -56,12 +59,12 @@ export const PhotoEditor = ({ photo, action, onPick, onKeep }: Props) => {
             <Slider label={texts.colours} value={colours} shown={`${colours}`} least={3} most={8} step={1} onChange={setColours} />
           </div>
         </div>
-        <DifficultyChoice value={difficulty} onChange={setDifficulty} />
+        {isSorting && <DifficultyChoice value={difficulty} onChange={setDifficulty} />}
         <p className="forecast" role="status">
           {forecast()}
         </p>
         <div className="choices">
-          <button disabled={!level} onClick={() => level && onKeep(level, wishes)}>
+          <button disabled={isSorting ? !level : !picture} onClick={() => picture && onKeep(picture, wishes, level)}>
             {action}
           </button>
           <PhotoButton label={texts.otherPhoto} quiet onPick={onPick} />

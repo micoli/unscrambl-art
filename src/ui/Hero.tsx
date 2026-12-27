@@ -4,23 +4,26 @@ import { Icon } from './Icon.tsx'
 import { Sparkles } from './Sparkles.tsx'
 
 interface Props {
-  stars: number
+  /** What the player collects in the album: stars, or coloured pictures. */
+  mark: '★' | '♥'
+  won: number
   all: number
+  label: string
   onSettings: () => void
 }
 
-export const Hero = ({ stars, all, onSettings }: Props) => (
+export const Hero = ({ mark, won, all, label, onSettings }: Props) => (
   <div className="hero">
     <Sparkles />
     <button className="round" aria-label={texts.settings} onClick={onSettings}>
       <Icon name="settings" />
     </button>
-    <Bunny mood={stars > 0 ? 'delighted' : 'calm'} />
+    <Bunny mood={won > 0 ? 'delighted' : 'calm'} />
     <h1>Unscrambl’Art</h1>
-    <div className="meter" role="img" aria-label={texts.albumStars(stars, all)}>
-      <div style={{ width: `${(stars / all) * 100}%` }} />
+    <div className="meter" role="img" aria-label={label}>
+      <div style={{ width: `${(won / all) * 100}%` }} />
       <span>
-        ★ {stars} / {all}
+        {mark} {won} / {all}
       </span>
     </div>
   </div>

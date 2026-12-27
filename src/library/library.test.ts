@@ -2,15 +2,31 @@ import { describe, expect, it } from 'vitest'
 import { IMPOSED_SIZES, WISHES as PHOTO_WISHES } from '../photo/difficulty.ts'
 import { ALBUMS, pageOf } from '../pictures/album.ts'
 import { heart } from '../pictures/testing/heart.ts'
+import { fill, giveAway, startColouring } from '../rules/colouring.ts'
+import { makeClues } from '../rules/makeClues.ts'
 import { makeLevel } from '../rules/makeLevel.ts'
 import { seededRandom } from '../rules/random.ts'
 import { current, extendBelt, play, type Session, startSession, undo } from '../rules/session.ts'
 import { blobs } from '../rules/testing/blobs.ts'
-import { addPhoto, currentGoal, EMPTY_LIBRARY, findLevel, isOpen, nextLevel, recordWin, removePhoto, saveGame } from './library.ts'
+import {
+  addPhoto,
+  currentGoal,
+  EMPTY_LIBRARY,
+  findLevel,
+  isOpen,
+  nextLevel,
+  recordColouring,
+  recordWin,
+  removePhoto,
+  saveColouring,
+  saveGame,
+} from './library.ts'
 import { parseLibrary } from './parseLibrary.ts'
+import { starsIn, wayFor } from './progress.ts'
+import { toColouring, toSavedColouring } from './savedColouring.ts'
 import { toSavedGame, toSession } from './savedGame.ts'
 import { decodeGift, encodeGift } from './shareCode.ts'
-import { starsFor } from './stars.ts'
+import { starsFor, starsForMystery } from './stars.ts'
 
 const ALBUM = ALBUMS.classic
 const WISHES = { capacity: 30 }
@@ -133,6 +149,60 @@ describe('saved game', () => {
   })
 })
 
+describe('colourings', () => {
+  const [first, second] = pageOf('tea')
+  const fresh = startColouring('mystery', heart, makeClues(heart, seededRandom(1)))
+  const begun = giveAway(fresh)!.colouring
+
+  it('are kept apart for each variant, and open no picture', () => {
+    const library = recordColouring(EMPTY_LIBRARY, 'guided', first!.id, null)
+    expect(library.results).toEqual({})
+    expect(library.colourings.mystery.results).toEqual({})
+    expect(isOpen(library, second!)).toBe(false)
+    expect(nextLevel(library, first!.id, 'guided')?.theme).not.toBe('tea')
+  })
+
+  it('keep the best stars', () => {
+    const good = recordColouring(EMPTY_LIBRARY, 'mystery', 'heart', 2)
+    expect(starsIn(recordColouring(good, 'mystery', 'heart', 1), 'mystery', 'heart')).toBe(2)
+    expect(starsIn(recordColouring(good, 'mystery', 'heart', 3), 'mystery', 'heart')).toBe(3)
+  })
+
+  it('are resumed in their own variant only', () => {
+    const library = saveColouring(EMPTY_LIBRARY, 'mystery', second!.id, toSavedColouring(begun))
+    expect(currentGoal(library, 'classic', 'mystery')).toEqual({ level: second, started: true })
+    expect(currentGoal(library, 'classic', 'guided')?.started).toBe(false)
+    expect(currentGoal(library, 'classic')?.started).toBe(false)
+  })
+
+  it('come back as they were left', () => {
+    const zone = fresh.map.zones.findIndex((_, index) => !fresh.clues.includes(index))
+    const colours = [...heart.palette.keys()]
+    const slipped = colours.reduce((now, colour) => fill(now, zone, colour)?.colouring ?? now, fresh)
+    const saved = JSON.parse(JSON.stringify(toSavedColouring(slipped)))
+    expect(toColouring('mystery', heart, saved)).toEqual(slipped)
+    expect(toColouring('mystery', heart, { ...saved, zones: 1 })).toBeNull()
+  })
+
+  it('are missing from older libraries, which stay readable', () => {
+    const { colourings, ...older } = recordWin(EMPTY_LIBRARY, 'heart', { stars: 2, touches: 30 })
+    expect(parseLibrary(JSON.stringify(older))).toEqual({ ...older, colourings })
+  })
+
+  it('go away with their photo', () => {
+    const { library, photo } = addPhoto(EMPTY_LIBRARY, 'photo', heart, WISHES)
+    const coloured = saveColouring(recordColouring(library, 'guided', photo.id, null), 'mystery', photo.id, toSavedColouring(begun))
+    expect(removePhoto(coloured, photo.id)).toEqual(EMPTY_LIBRARY)
+  })
+
+  it('are guided when there is too little to deduce', () => {
+    const plain = { picture: { width: 2, height: 1, palette: ['#ff0000', '#00ff00'], backings: [0, 1] } }
+    expect(wayFor(plain, 'mystery')).toBe('guided')
+    expect(wayFor(plain, 'sorting')).toBe('sorting')
+    expect(wayFor(first!, 'mystery')).toBe('mystery')
+  })
+})
+
 describe('share code', () => {
   it('gives back every picture of the album', () => {
     for (const { picture, wishes } of [...ALBUM, ...ALBUMS.large])
@@ -156,4 +226,8 @@ it('gives stars by comparison with the proof', () => {
   expect(starsFor(40, 40, true)).toBe(2)
   expect(starsFor(60, 40, false)).toBe(2)
   expect(starsFor(100, 40, false)).toBe(1)
+})
+
+it('gives stars to a mystery by its mistakes and hints', () => {
+  expect([0, 1, 2, 3].map(starsForMystery)).toEqual([3, 2, 2, 1])
 })

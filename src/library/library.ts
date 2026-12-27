@@ -1,6 +1,10 @@
 import { ALBUMS, type AlbumLevel, classicId, type Format, pageOf } from '../pictures/album.ts'
+import type { Variant } from '../rules/colouring.ts'
 import type { Picture } from '../rules/level.ts'
 import type { Wishes } from '../rules/makeLevel.ts'
+import type { Way } from './mode.ts'
+import { isWonIn, startedIn } from './progress.ts'
+import type { SavedColouring } from './savedColouring.ts'
 import type { Stars } from './stars.ts'
 
 export interface PhotoLevel {
@@ -30,15 +34,34 @@ export interface SavedGame {
   extendedAt: number | null
 }
 
+export interface ColouringResult {
+  /** A guided colouring gives none. */
+  stars: Stars | null
+}
+
+export interface Colourings {
+  results: Readonly<Record<string, ColouringResult>>
+  games: Readonly<Record<string, SavedColouring>>
+}
+
+/** The results and games of the sorting mode, and apart from them those of each colouring. */
 export interface Library {
   photos: readonly PhotoLevel[]
   results: Readonly<Record<string, Result>>
   games: Readonly<Record<string, SavedGame>>
+  colourings: Readonly<Record<Variant, Colourings>>
 }
 
 export type AnyLevel = AlbumLevel | PhotoLevel
 
-export const EMPTY_LIBRARY: Library = { photos: [], results: {}, games: {} }
+const NO_COLOURINGS: Colourings = { results: {}, games: {} }
+
+export const EMPTY_LIBRARY: Library = {
+  photos: [],
+  results: {},
+  games: {},
+  colourings: { guided: NO_COLOURINGS, mystery: NO_COLOURINGS },
+}
 
 const without = <Value>(record: Readonly<Record<string, Value>>, id: string) =>
   Object.fromEntries(Object.entries(record).filter(([key]) => key !== id))
@@ -60,10 +83,13 @@ export const addPhoto = (library: Library, origin: PhotoLevel['origin'], picture
   return { library: { ...library, photos: [photo, ...library.photos] }, photo }
 }
 
+const forget = ({ results, games }: Colourings, id: string): Colourings => ({ results: without(results, id), games: without(games, id) })
+
 export const removePhoto = (library: Library, id: string): Library => ({
   photos: library.photos.filter((photo) => photo.id !== id),
   results: without(library.results, id),
   games: without(library.games, id),
+  colourings: { guided: forget(library.colourings.guided, id), mystery: forget(library.colourings.mystery, id) },
 })
 
 export const saveGame = (library: Library, id: string, game: SavedGame): Library => ({
@@ -81,7 +107,22 @@ export const recordWin = (library: Library, id: string, result: Result): Library
   games: without(library.games, id),
 })
 
-/** The first picture of a theme is open, and each win opens the next. A large picture is opened by winning its classic one. */
+const withColourings = (library: Library, variant: Variant, change: (colourings: Colourings) => Colourings): Library => ({
+  ...library,
+  colourings: { ...library.colourings, [variant]: change(library.colourings[variant]) },
+})
+
+export const saveColouring = (library: Library, variant: Variant, id: string, game: SavedColouring): Library =>
+  withColourings(library, variant, ({ results, games }) => ({ results, games: { ...without(games, id), [id]: game } }))
+
+export const recordColouring = (library: Library, variant: Variant, id: string, stars: Stars | null): Library =>
+  withColourings(library, variant, ({ results, games }) => {
+    const best = results[id]
+    const kept = best && (best.stars ?? 0) >= (stars ?? 0) ? best : { stars }
+    return { results: { ...results, [id]: kept }, games: without(games, id) }
+  })
+
+/** The first picture of a theme is open, and each win opens the next. A large picture is opened by winning its classic one. Only sorting opens pictures, for every mode. */
 export const isOpen = (library: Library, level: AlbumLevel) => {
   if (level.format === 'large') return library.results[classicId(level)] !== undefined
   const page = pageOf(level.theme)
@@ -89,25 +130,24 @@ export const isOpen = (library: Library, level: AlbumLevel) => {
   return !before || library.results[before.id] !== undefined
 }
 
-const firstToWin = (library: Library, format: Format) =>
-  ALBUMS[format].find((level) => isOpen(library, level) && !library.results[level.id])
+const firstToWin = (library: Library, format: Format, way: Way) =>
+  ALBUMS[format].find((level) => isOpen(library, level) && !isWonIn(library, way, level.id))
 
 /** What to offer on the home: the last picture started, whatever its format, or else the first one to win. */
-export const currentGoal = (library: Library, format: Format): { level: AnyLevel; started: boolean } | undefined => {
-  const started = Object.keys(library.games)
-    .filter((id) => library.games[id]!.touches.length > 0)
+export const currentGoal = (library: Library, format: Format, way: Way = 'sorting'): { level: AnyLevel; started: boolean } | undefined => {
+  const started = startedIn(library, way)
     .flatMap((id) => findLevel(library, id) ?? [])
     .at(-1)
   if (started) return { level: started, started: true }
   // Without any large picture to win, a classic one opens the next.
-  const level = firstToWin(library, format) ?? firstToWin(library, 'classic')
+  const level = firstToWin(library, format, way) ?? firstToWin(library, 'classic', way)
   return level && { level, started: false }
 }
 
 /** What to offer after a win, in the same format: the rest of the theme, then any open picture not won yet. */
-export const nextLevel = (library: Library, id: string): AlbumLevel | undefined => {
+export const nextLevel = (library: Library, id: string, way: Way = 'sorting'): AlbumLevel | undefined => {
   const level = albumLevel(id)
   if (!level) return undefined
-  const waiting = ALBUMS[level.format].filter((other) => other.id !== id && isOpen(library, other) && !library.results[other.id])
+  const waiting = ALBUMS[level.format].filter((other) => other.id !== id && isOpen(library, other) && !isWonIn(library, way, other.id))
   return waiting.find((other) => other.theme === level.theme) ?? waiting[0]
 }
