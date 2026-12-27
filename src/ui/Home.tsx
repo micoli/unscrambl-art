@@ -11,6 +11,7 @@ import { FormatChoice } from './FormatChoice.tsx'
 import { Hero } from './Hero.tsx'
 import { InstallOffer } from './InstallOffer.tsx'
 import { ModeChoice } from './ModeChoice.tsx'
+import { NewVersionOffer } from './NewVersionOffer.tsx'
 import { PhotoSection } from './PhotoSection.tsx'
 import { PlayNext } from './PlayNext.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
@@ -58,6 +59,7 @@ export const Home = ({ notice, onImport, onPlay }: Props) => {
       <ModeChoice value={choice} onChange={(chosen) => updateChoice(() => chosen)} />
       <FormatChoice value={format} onChange={(chosen) => updateFormat(() => chosen)} />
       <PlayNext library={library} format={format} way={way} onPlay={onPlay} />
+      <NewVersionOffer />
       <InstallOffer />
       {notice && (
         <p className="warning" role="status">

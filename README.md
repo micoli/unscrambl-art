@@ -17,7 +17,7 @@ A calm pixel art puzzle in the browser, phones first. Play it on https://micoli.
 - `src/photo`: turns a photo into a picture, on the device. `src/levels` makes the proved levels in a worker.
 - `src/view`: the canvas, which animates what the rules have already decided.
 - `src/feel`: sounds, made on the fly, and vibrations. `src/settings` turns them off.
-- `public/sw.js`: keeps the built game for playing offline. It needs HTTPS or localhost, and so does installing.
+- `public/sw.js`: keeps the built game for playing offline. It needs HTTPS or localhost, and so does installing. `src/offline/newVersion.ts` looks for a new version at the start, every ten minutes and when the game comes back to the screen; the home then offers to load it.
 - `src/telemetry`: counts the games started, failed and won in Sentry. See below.
 - `src/ui`: the React interface. Player-facing strings are in `src/i18n`.
 

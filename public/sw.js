@@ -18,6 +18,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(dropOld())
 })
 
+// Sent when the player accepts the new version.
+self.addEventListener('message', (event) => {
+  if (event.data === 'replace') self.skipWaiting()
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
