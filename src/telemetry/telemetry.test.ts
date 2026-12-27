@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PhotoLevel } from '../library/library.ts'
 import { DIFFICULTIES, WISHES } from '../photo/difficulty.ts'
-import { ALBUM } from '../pictures/album.ts'
+import { ALBUMS } from '../pictures/album.ts'
 import type { Level } from '../rules/level.ts'
 import { play, type Session, startSession, undo } from '../rules/session.ts'
 import { describeLevel } from './describeLevel.ts'
@@ -64,9 +64,10 @@ describe('watchGame', () => {
 
 describe('describeLevel', () => {
   it('tells the pictures of the game from those of a player', () => {
-    const album = ALBUM[0]!
+    const album = ALBUMS.classic[0]!
     const photo: PhotoLevel = { id: 'photo-abc-1', origin: 'photo', number: 1, picture: level, wishes: { capacity: 25 } }
-    expect(describeLevel(album)).toMatchObject({ origin: 'album', level: album.id })
+    expect(describeLevel(album)).toMatchObject({ origin: 'album', level: album.id, format: 'classic' })
+    expect(describeLevel(ALBUMS.large[0]!)).toMatchObject({ level: album.id, format: 'large', capacity: 60 })
     expect(describeLevel(photo)).toEqual({ origin: 'photo', level: 'photo/cheeky', difficulty: 'cheeky', capacity: 25 })
     expect(describeLevel({ ...photo, origin: 'gift' })).toMatchObject({ origin: 'gift' })
   })

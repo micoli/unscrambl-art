@@ -383,14 +383,14 @@ nav {
   accent-color: #d9437f;
 }
 
-.difficulties {
+.options {
   display: flex;
   padding: 4px;
   border-radius: 24px;
   background: #fff;
 }
 
-.difficulties button {
+.options button {
   flex: 1;
   min-height: 40px;
   border: 0;
@@ -403,16 +403,16 @@ nav {
 }
 
 @container (max-width: 350px) {
-  .difficulties {
+  .options {
     flex-wrap: wrap;
   }
 
-  .difficulties button {
+  .options button {
     flex-basis: 30%;
   }
 }
 
-.difficulties [aria-checked="true"] {
+.options [aria-checked="true"] {
   background: #ead7fb;
   font-weight: 600;
 }
@@ -756,6 +756,13 @@ input:focus-visible {
   transform: translateX(20px);
 }
 
+.formats {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  margin: 30px auto 0;
+}
+
 .pages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
@@ -780,34 +787,43 @@ input:focus-visible {
 }
 
 .tea,
-.sea {
+.sea,
+.reef {
   --tint: #cdf0ea;
   --deep: #1e7069;
 }
 
 .animals,
-.tale {
+.tale,
+.savanna,
+.monuments {
   --tint: #ffe9b8;
   --deep: #8f5a0c;
 }
 
 .princesses,
-.sky {
+.sky,
+.creatures,
+.space {
   --tint: #e5d6fb;
   --deep: #6b41a8;
 }
 
-.garden {
+.garden,
+.flowers,
+.woodland {
   --tint: #d8f1c6;
   --deep: #3f722c;
 }
 
-.treasure {
+.treasure,
+.heroes {
   --tint: #ffdccb;
   --deep: #a8452a;
 }
 
-.winter {
+.winter,
+.landscapes {
   --tint: #cfe6fb;
   --deep: #2c619c;
 }

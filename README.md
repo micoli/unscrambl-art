@@ -12,7 +12,7 @@ A calm pixel art puzzle in the browser, phones first. Play it on https://micoli.
 | `npm run lint`, `npm run build` | Checks before finishing a change |
 
 - `src/rules`: the rules, the scramble and the solver, in pure TypeScript.
-- `src/pictures`: the album. `cut.ts` is made by `tools`, where `sheets.mjs` names each panel.
+- `src/pictures`: the album. `cut.ts` and `cutLarge.ts` are made by `tools`, where `sheets.mjs` names each panel.
 - `src/library`: photos, stars and unfinished games, kept in the `localStorage` of the browser, and the links that share a picture.
 - `src/photo`: turns a photo into a picture, on the device. `src/levels` makes the proved levels in a worker.
 - `src/view`: the canvas, which animates what the rules have already decided.
@@ -33,4 +33,4 @@ Set `VITE_SENTRY_DSN` when building to send errors and three counters to Sentry;
 | `game.failed` | The player gets stuck, once per game. The game can still be won after a rewind |
 | `game.won` | The picture is finished |
 
-Each one carries `origin` (`album`, `photo` or `gift`), `level` (`theme/picture` for the album, `photo/difficulty` or `gift/difficulty` otherwise) and `capacity`, plus `theme` for the album or `difficulty` for the rest. Pictures and photos are never sent.
+Each one carries `origin` (`album`, `photo` or `gift`), `level` (`theme/picture` for the album, `photo/difficulty` or `gift/difficulty` otherwise) and `capacity`, plus `theme` and `format` (`classic` or `large`) for the album or `difficulty` for the rest. Pictures and photos are never sent.

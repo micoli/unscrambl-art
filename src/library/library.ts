@@ -1,4 +1,4 @@
-import { ALBUM, type AlbumLevel, pageOf } from '../pictures/album.ts'
+import { ALBUMS, type AlbumLevel, classicId, type Format, pageOf } from '../pictures/album.ts'
 import type { Picture } from '../rules/level.ts'
 import type { Wishes } from '../rules/makeLevel.ts'
 import type { Stars } from './stars.ts'
@@ -43,8 +43,10 @@ export const EMPTY_LIBRARY: Library = { photos: [], results: {}, games: {} }
 const without = <Value>(record: Readonly<Record<string, Value>>, id: string) =>
   Object.fromEntries(Object.entries(record).filter(([key]) => key !== id))
 
+const albumLevel = (id: string) => [...ALBUMS.classic, ...ALBUMS.large].find((level) => level.id === id)
+
 export const findLevel = (library: Library, id: string): AnyLevel | undefined =>
-  ALBUM.find((level) => level.id === id) ?? library.photos.find((photo) => photo.id === id)
+  albumLevel(id) ?? library.photos.find((photo) => photo.id === id)
 
 const samePicture = (a: Picture, b: Picture) =>
   a.width === b.width && a.palette.join() === b.palette.join() && a.backings.join() === b.backings.join()
@@ -79,28 +81,33 @@ export const recordWin = (library: Library, id: string, result: Result): Library
   games: without(library.games, id),
 })
 
-/** The first picture of a theme is open, and each win opens the next. */
+/** The first picture of a theme is open, and each win opens the next. A large picture is opened by winning its classic one. */
 export const isOpen = (library: Library, level: AlbumLevel) => {
+  if (level.format === 'large') return library.results[classicId(level)] !== undefined
   const page = pageOf(level.theme)
   const before = page[page.indexOf(level) - 1]
   return !before || library.results[before.id] !== undefined
 }
 
-/** What to offer on the home: the last picture started, or else the first one to win. */
-export const currentGoal = (library: Library): { level: AnyLevel; started: boolean } | undefined => {
+const firstToWin = (library: Library, format: Format) =>
+  ALBUMS[format].find((level) => isOpen(library, level) && !library.results[level.id])
+
+/** What to offer on the home: the last picture started, whatever its format, or else the first one to win. */
+export const currentGoal = (library: Library, format: Format): { level: AnyLevel; started: boolean } | undefined => {
   const started = Object.keys(library.games)
     .filter((id) => library.games[id]!.touches.length > 0)
     .flatMap((id) => findLevel(library, id) ?? [])
     .at(-1)
   if (started) return { level: started, started: true }
-  const level = ALBUM.find((other) => isOpen(library, other) && !library.results[other.id])
+  // Without any large picture to win, a classic one opens the next.
+  const level = firstToWin(library, format) ?? firstToWin(library, 'classic')
   return level && { level, started: false }
 }
 
-/** What to offer after a win: the rest of the theme, then any open picture not won yet. */
+/** What to offer after a win, in the same format: the rest of the theme, then any open picture not won yet. */
 export const nextLevel = (library: Library, id: string): AlbumLevel | undefined => {
-  const level = ALBUM.find((other) => other.id === id)
+  const level = albumLevel(id)
   if (!level) return undefined
-  const waiting = ALBUM.filter((other) => other.id !== id && isOpen(library, other) && !library.results[other.id])
+  const waiting = ALBUMS[level.format].filter((other) => other.id !== id && isOpen(library, other) && !library.results[other.id])
   return waiting.find((other) => other.theme === level.theme) ?? waiting[0]
 }

@@ -1,16 +1,17 @@
 import { texts } from '../i18n/texts.ts'
 import { isOpen, type Library } from '../library/library.ts'
-import { pageOf, type Theme } from '../pictures/album.ts'
+import { type Format, pageOf, type Theme } from '../pictures/album.ts'
 import { LevelCard } from './LevelCard.tsx'
 
 interface Props {
   theme: Theme
+  format: Format
   library: Library
   onPlay: (id: string) => void
 }
 
-export const ThemeSection = ({ theme, library, onPlay }: Props) => {
-  const levels = pageOf(theme)
+export const ThemeSection = ({ theme, format, library, onPlay }: Props) => {
+  const levels = pageOf(theme, format)
   const won = levels.filter(({ id }) => library.results[id]).length
 
   return (

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { texts } from '../i18n/texts.ts'
+import { updateFormat, useFormat } from '../library/format.ts'
 import { type PhotoLevel, removePhoto } from '../library/library.ts'
 import { updateLibrary, useLibrary } from '../library/storage.ts'
-import { ALBUM, THEMES } from '../pictures/album.ts'
+import { ALBUMS, THEMES } from '../pictures/album.ts'
 import { Dialog } from './Dialog.tsx'
+import { FormatChoice } from './FormatChoice.tsx'
 import { Hero } from './Hero.tsx'
 import { InstallOffer } from './InstallOffer.tsx'
 import { PhotoSection } from './PhotoSection.tsx'
@@ -21,15 +23,17 @@ interface Props {
 
 export const Home = ({ notice, onImport, onPlay }: Props) => {
   const library = useLibrary()
+  const format = useFormat()
+  const album = ALBUMS[format]
   const [shared, setShared] = useState<PhotoLevel | null>(null)
   const [settling, setSettling] = useState(false)
   const [doomed, setDoomed] = useState<PhotoLevel | null>(null)
-  const stars = ALBUM.reduce((sum, { id }) => sum + (library.results[id]?.stars ?? 0), 0)
+  const stars = album.reduce((sum, { id }) => sum + (library.results[id]?.stars ?? 0), 0)
 
   return (
     <div className="home">
-      <Hero stars={stars} all={ALBUM.length * 3} onSettings={() => setSettling(true)} />
-      <PlayNext library={library} onPlay={onPlay} />
+      <Hero stars={stars} all={album.length * 3} onSettings={() => setSettling(true)} />
+      <PlayNext library={library} format={format} onPlay={onPlay} />
       <InstallOffer />
       {notice && (
         <p className="warning" role="status">
@@ -37,9 +41,10 @@ export const Home = ({ notice, onImport, onPlay }: Props) => {
         </p>
       )}
       <PhotoSection library={library} onAdd={onImport} onPlay={onPlay} onShare={setShared} onRemove={setDoomed} />
+      <FormatChoice value={format} onChange={(chosen) => updateFormat(() => chosen)} />
       <div className="pages">
         {THEMES.map((theme) => (
-          <ThemeSection key={theme} theme={theme} library={library} onPlay={onPlay} />
+          <ThemeSection key={theme} theme={theme} format={format} library={library} onPlay={onPlay} />
         ))}
       </div>
       {settling && <SettingsDialog onClose={() => setSettling(false)} />}

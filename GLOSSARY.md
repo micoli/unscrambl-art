@@ -78,6 +78,10 @@ _Avoid_: Gallery, campaign, world
 A page of the album. Its first picture is open, and each win opens the next.
 _Avoid_: Chapter, category, pack
 
+**Format**:
+How finely a picture of the album is cut: classic, or large with more cells. A large picture opens once its classic one is won, and has stars of its own.
+_Avoid_: Size, difficulty, version
+
 **My photos**:
 The pictures a player made or received. They are always open and can be played again at will.
 _Avoid_: Custom levels, imports

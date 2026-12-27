@@ -7,7 +7,7 @@ interface Props {
 }
 
 export const DifficultyChoice = ({ value, onChange }: Props) => (
-  <div className="difficulties" role="radiogroup" aria-label={texts.difficulty}>
+  <div className="options" role="radiogroup" aria-label={texts.difficulty}>
     {DIFFICULTIES.map((difficulty) => (
       <button key={difficulty} role="radio" aria-checked={difficulty === value} onClick={() => onChange(difficulty)}>
         {texts.difficulties[difficulty]}
