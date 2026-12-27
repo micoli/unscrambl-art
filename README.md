@@ -21,7 +21,7 @@ A calm pixel art puzzle in the browser, phones first. Play it on https://micoli.
 - `src/telemetry`: counts the games started, failed and won in Sentry. See below.
 - `src/ui`: the React interface. Player-facing strings are in `src/i18n`.
 
-Each push to `main` is checked, then published on GitHub Pages.
+Each pull request is checked: lint, tests, build, and a [gitleaks](https://github.com/gitleaks/gitleaks) scan of the whole history for secrets. Each push to `main` goes through the same checks, then is published on GitHub Pages.
 
 ## Telemetry
 

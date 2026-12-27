@@ -15,7 +15,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
   publish:
+    needs: checks
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -27,8 +31,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
       - run: npm run build
         env:
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
