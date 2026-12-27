@@ -820,6 +820,10 @@ input:focus-visible {
   transition: transform 0.12s;
 }
 
+.swatch.long {
+  font-size: 12px;
+}
+
 .swatch[aria-checked="true"]:not(:disabled) {
   outline: 3px solid var(--ink);
   outline-offset: 2px;

@@ -15,7 +15,7 @@ interface Props {
 
 export const Swatch = ({ colour, palette, text, label, symbol, chosen, empty, onChoose }: Props) => (
   <button
-    className="swatch"
+    className={`swatch ${text.length > 3 ? 'long' : ''}`}
     role="radio"
     aria-checked={chosen}
     aria-label={label}
